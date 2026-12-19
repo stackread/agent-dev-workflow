@@ -1,0 +1,84 @@
+# The tag workflow of the skill release (.claude/skills/release/SKILL.md).
+#
+# When a PR from a branch release/<version> of this repository is merged into main, this workflow
+# creates the annotated tag v<version> on the merge commit and a GitHub release with the section
+# "## <version>" of the changelog. The path of the changelog is the key "Changelog" of
+# .claude/workflow/config.md. A cloud session cannot create a tag or a release (HTTP 403,
+# b0r1sp/beancount-plugin#380), so a workflow does it.
+name: release
+
+on:
+  pull_request:
+    types:
+      - closed
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    if: >-
+      github.event.pull_request.merged == true &&
+      startsWith(github.event.pull_request.head.ref, 'release/') &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    env:
+      HEAD_REF: ${{ github.event.pull_request.head.ref }}
+      MERGE_SHA: ${{ github.event.pull_request.merge_commit_sha }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha }}
+
+      - name: Read the version from the branch name
+        id: version
+        run: |
+          version="${HEAD_REF#release/}"
+          if ! [[ "$version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo "::error::The branch \"$HEAD_REF\" does not name a version X.Y.Z."
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Read the section of the version from the changelog
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          changelog="$(sed -n 's/^- Changelog: `\([^`]*\)`.*/\1/p' .claude/workflow/config.md | head -n 1)"
+          if [ -z "$changelog" ] || [ ! -f "$changelog" ]; then
+            echo "::error::No changelog: the key \"Changelog\" of .claude/workflow/config.md names \"$changelog\"."
+            exit 1
+          fi
+          awk -v version="$VERSION" '
+            /^## / {
+              if (found) exit
+              if ($2 == version || $2 == "[" version "]") { found = 1; next }
+            }
+            found { print }
+          ' "$changelog" > "$RUNNER_TEMP/notes.md"
+          if ! grep -q '[^[:space:]]' "$RUNNER_TEMP/notes.md"; then
+            echo "::error::$changelog has no section \"## $VERSION\" with text."
+            exit 1
+          fi
+
+      - name: Create the annotated tag on the merge commit
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          if git ls-remote --exit-code --tags origin "refs/tags/v$VERSION" > /dev/null; then
+            echo "::error::The tag v$VERSION exists already."
+            exit 1
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "v$VERSION" -m "Release $VERSION" "$MERGE_SHA"
+          git push origin "refs/tags/v$VERSION"
+
+      - name: Create the GitHub release
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          gh release create "v$VERSION" --verify-tag --title "$VERSION" --notes-file "$RUNNER_TEMP/notes.md"
