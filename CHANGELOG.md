@@ -24,6 +24,9 @@ phase, PATCH needs no action.
 - `develop/recipes.md` with all `gh api` commands, and `.claude/workflow/config.md` with the
   facts of the repository.
 - The check `workflow` of `scripts/check.sh`.
+- `scripts/frontier.mjs`: decides the next actions of step 11 for a spec (`start`, `archive`,
+  `archive_by_hand`, `ask_developer`, `open_spec_pr`, `wait`). The coordinator gives it the
+  states of the sessions as JSON and executes the actions.
 
 ### Changed
 
@@ -31,6 +34,8 @@ phase, PATCH needs no action.
   `b0r1sp/beancount-plugin`. A handed-over spec gets its ticket sessions from the fresh
   coordinator.
 - The description of `develop` has at most 1,024 characters. The seed exception for it is gone.
+- `develop/coordinate.md` step 11 runs `scripts/frontier.mjs` and executes its actions, instead
+  of the checks by hand.
 
 ## 0.1.0 - 2026-12-19
 

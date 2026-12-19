@@ -10,8 +10,9 @@ The coordinator never builds a ticket. There is no exception. If ways 1 and 2 of
 
 `OWNER/REPO` is the value "Owner/repo" of [`.claude/workflow/config.md`](../../workflow/config.md).
 `<spec branch>` is `spec/<spec-n>-<slug>`. Each command of the REST API is in
-[`recipes.md`](recipes.md). From ticket #10, `scripts/frontier.mjs` decides the next actions of
-step 11, and the coordinator executes them.
+[`recipes.md`](recipes.md). At step 11, [`scripts/frontier.mjs`](../../../scripts/frontier.mjs)
+decides the next actions, and the coordinator executes them. The header of the script describes
+its input and its output.
 
 ## Tools
 
@@ -29,7 +30,7 @@ tool for the action.
 | List the sessions of this spec | — | `mcp__ccd_session_mgmt__list_sessions` with `linked` true |
 | Send a message to a session | `send_message` | `SendMessage` with `to` = the session ID, or `mcp__ccd_session_mgmt__send_message` |
 | Archive a session | `archive_session` | `mcp__ccd_session_mgmt__archive_session` |
-| Schedule a check-in | `send_later` | — (step 11 starts on each session event, item 8) |
+| Schedule a check-in | `send_later` | — (step 11 starts on each session event, item 6) |
 
 ## Start of the coordinator (end of step 5)
 
@@ -111,13 +112,31 @@ Run these steps for each message of a ticket session, for each `<child-session-e
 `<side-sessions-event>`, for each message of the developer and for each check-in. Use the tools of
 the environment ([Tools](#tools)).
 
-1. List the tickets of the spec (recipe "List the tickets of a spec").
-2. For each ticket that a ticket session reports as merged:
-   1. Check the PR (recipe "Read the merge state of a PR"). It must show `true` and the spec
-      branch.
-   2. Check that the ticket is closed.
-   3. Archive the ticket session: the tool `archive_session` with its ID.
-3. For each ticket session that stopped, read its state with `get_session`. The fields below
+1. Read the state of each ticket session of this spec that this coordinator started, with
+   `get_session`. Write the states as a JSON array into a file in the scratchpad. One object for
+   each session:
+   - `ticket`: the number of the ticket; `session_id`: the ID of the session.
+   - `status`: `working`, `idle`, `failed`, `needs_input` or `archived`.
+   - `last_push_at`: the time of the last push, or `null`. With `null`, the script reads the
+     ticket branch.
+   - `report`: `merged` or `blocked` when the session sent this report, else leave it out.
+   - `environment`: `cloud` or `desktop`, when the session runs in the other environment than
+     the coordinator.
+2. Run `node scripts/frontier.mjs <spec-n> < <file>`. The variable `CLAUDE_CODE_REMOTE` of the
+   harness selects the cloud rules or the desktop rules. The script reads the tickets, the
+   blockers, the PRs and the branches. It starts and archives nothing.
+3. Execute each action of the output, in its order. Each action has a `reason`.
+   - `start`: start a session with the `title`, the `prompt` and the `branch` of the action
+     ([Start a ticket session](#start-a-ticket-session)).
+   - `archive`: archive the session `session_id` (tool "Archive a session" of [Tools](#tools)).
+     The script checked that the PR is merged into the spec branch and that the ticket is closed.
+   - `archive_by_hand`: the session runs in the other environment. Tell the developer to archive
+     it, with its ID and the reason.
+   - `ask_developer`: ask the developer whether to continue the ticket in a new session. Do not
+     start a second session for the ticket without the answer.
+   - `open_spec_pr`: go to step 12.
+   - `wait`: do items 4 to 6. The reason tells what each open ticket waits for.
+4. For each ticket session that stopped, read its state with `get_session`. The fields below
    are the fields of the cloud sessions. In the Claude desktop app, a stop shows as `state`
    `failed`, `needs_input`, or `idle` without a report. It is a stop at a limit only when the
    last message of the session names a usage or spend limit.
@@ -131,32 +150,21 @@ the environment ([Tools](#tools)).
    2. Any other stop, for example a report "blocked", `status_bucket` `failed`, or idle without a
       report: do not archive the session. The developer answers in it. Tell the developer the
       ticket, the question and the URL of the session. After the developer answered and the
-      ticket PR is merged, archive the session as in item 2.
-4. For each ticket session that did not report: read its state with `get_session`. If the session
-   is idle and its ticket PR is merged, do item 2. If it is idle without a merge or a `blocked`
-   label, do item 3.
-5. For each ticket session that runs without a report: read the time of the last push of its
-   ticket branch (recipe "Last push of a branch"). When the last push is older than 2 hours,
-   ask the developer whether to continue the ticket in a new session. Do not start a second
-   session for the ticket without the answer.
-6. For each ticket merged in this turn, find the facts that a running ticket session of this spec
+      ticket PR is merged, the next run of the script gives `archive` for the session.
+5. For each ticket merged in this turn, find the facts that a running ticket session of this spec
    needs. Examples: a name, an interface, a file path. Send these facts to that session with
    `send_message`. Name the merged ticket and its PR.
-7. Start a session for each released ticket that has no session yet and whose "blocked by" issues
-   are all closed ([Start a ticket session](#start-a-ticket-session)).
-8. If a ticket of the spec is still open, decide on the next check-in. A ticket session "runs"
-   when `get_session` shows `status_bucket` `working` (cloud) or `state` `working` (Claude
-   desktop app).
-   - In the Claude desktop app: schedule no check-in. The next `<side-sessions-event>` or the next
-     message of the developer starts step 11 again.
-   - A ticket session runs: on a check-in turn, schedule the next check-in with `send_later`, 60
-     minutes.
-   - No ticket session runs, and each open ticket waits for the developer (label `blocked`):
-     schedule no check-in. Tell the developer what each open ticket waits for. The next
-     message of the developer starts step 11 again.
+6. If the output has no `open_spec_pr`, decide on the next check-in with the field
+   `check_in_minutes` of the output.
+   - A number (cloud only, while a ticket session runs or starts): on a check-in turn, or when
+     no check-in is scheduled, schedule the next check-in with `send_later`, after that number
+     of minutes.
+   - `null` in the Claude desktop app: schedule no check-in. The next `<side-sessions-event>` or
+     the next message of the developer starts step 11 again.
+   - `null` in a cloud session: no ticket session runs. Tell the developer the reason of the
+     action `wait`. The next message of the developer starts step 11 again.
 
    Then end the turn.
-9. If each ticket is closed and merged, go to step 12.
 
 Archive only a session of this spec that this coordinator started. Do not archive the coordinator.
 
