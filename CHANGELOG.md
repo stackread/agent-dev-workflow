@@ -24,6 +24,11 @@ phase, PATCH needs no action.
 - `develop/recipes.md` with all `gh api` commands, and `.claude/workflow/config.md` with the
   facts of the repository.
 - The check `workflow` of `scripts/check.sh`.
+- The skill `release` for a version release. Only the developer starts it.
+- The tag workflow `.github/workflows/release.yml`: it creates the tag `v<version>` and the
+  GitHub release on the merge of a branch `release/<version>`.
+- The release command `scripts/release.mjs`, the section "Release" of the config, and the
+  recipes of the section "Releases" in `develop/recipes.md`.
 
 ### Changed
 
