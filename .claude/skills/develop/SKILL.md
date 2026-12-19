@@ -47,11 +47,11 @@ the section "Touches" of each open spec. Select the lane.
 
 ### 3. Write the spec
 
-Write the spec with [`templates/spec.md`](templates/spec.md), with "Touches" and "Workflow
-version" (from `VERSION`). Create it with the label `spec` ([`spec.md`](spec.md#spec-step-3)).
-Rename this session `Spec #<spec-n>: <title>`.
+Write the spec with [`templates/spec.md`](templates/spec.md). Create it with the label `spec`
+([`spec.md`](spec.md#spec-step-3)). Rename this session `Spec #<spec-n>: <title>`.
 
-**Gate:** the spec issue exists, each section has content, and the session has its title.
+**Gate:** the spec issue exists and each section has content. The section "Touches" lists the
+areas. The session has its title.
 
 ### 4. Slice into tickets
 
@@ -63,21 +63,28 @@ Show the developer: number, title, "blocked by".
 
 ### 5. Release the tickets
 
-Check each open ticket against `origin/main`. Compare "Touches" with each open spec. For each
-overlap, the developer decides: serialize, contract owner, or proceed. Ask for the release of all
-open tickets. Then add `ready-for-agent`, create and push the spec branch, and start one session
-for each ticket without an open blocker, in the same turn. This session is now the coordinator
-([`spec.md`](spec.md#release-step-5), [`coordinate.md`](coordinate.md#start-of-the-coordinator-end-of-step-5)).
+The details are in [`spec.md`](spec.md#release-step-5) and
+[`coordinate.md`](coordinate.md#start-of-the-coordinator-end-of-step-5).
+
+1. Check each open ticket against `origin/main`.
+2. Compare "Touches" with each open spec. For each overlap, the developer decides: serialize,
+   contract owner, or proceed.
+3. Ask for the release of all open tickets.
+4. Add `ready-for-agent`. Write the workflow version (from `VERSION`) into the spec.
+5. Create and push the spec branch.
+6. In the same turn, start one session for each ticket without an open blocker. This session is
+   now the coordinator.
 
 **Gate:**
 
 - Each open ticket has a result of the check against `origin/main`. Each overlap has a decision
   of the developer in the spec.
 - The developer released all open tickets, or closed or moved each other ticket.
-- Each released ticket has `ready-for-agent`. The spec branch exists and the spec names it.
+- Each released ticket has `ready-for-agent`. The spec has the line "Workflow version". The spec
+  branch exists and the spec names it.
 - In the turn of the release, each released ticket without an open blocker has a started
-  session, or the developer has its start prompt and the reason.
-- A handoff to a fresh coordinator: the fresh coordinator starts the ticket sessions.
+  session, or the developer has its start prompt and the reason. After a handoff, the fresh
+  coordinator starts the sessions, not this session.
 
 ## Phase B: away from keyboard
 
@@ -89,7 +96,8 @@ runs steps 11 and 12. Nobody asks the developer in phase B.
 Read the ticket, the spec and the documents that they name. Write the code under production
 rules. Do not copy a prototype. Push a work-in-progress commit at the end of steps 6 to 9.
 
-**Gate:** each acceptance criterion has code and a test. The branch is pushed.
+**Gate:** each acceptance criterion has code and a test, or a command that shows it. The branch
+is pushed.
 
 ### 7. Check
 
@@ -107,25 +115,29 @@ names and each document that the change makes wrong. Add an entry to the changel
 
 ### 9. Review automatically
 
-Send a sub-agent with a fresh context ([`afk.md`](afk.md#automated-review)). Repair each finding
-for an acceptance criterion or a "must" or "do not" rule.
+Send a sub-agent with a fresh context ([`afk.md`](afk.md#automated-review)). Repair each review
+finding for an acceptance criterion or a "must" or "do not" rule.
 
-**Gate:** no open finding for an acceptance criterion or a "must" or "do not" rule.
+**Gate:** no open review finding for an acceptance criterion or a "must" or "do not" rule.
 
 ### 10. Merge the ticket
 
-Merge the tip of the spec branch into the ticket branch and run the checks again. Open a PR to
-the spec branch with [`templates/pr.md`](templates/pr.md). Squash-merge it. Close the ticket.
+Merge the tip of the spec branch into the ticket branch. Run the check command again. Open a PR
+to the spec branch with [`templates/pr.md`](templates/pr.md). Squash-merge it. Close the ticket.
 Send a message to the coordinator ([`afk.md`](afk.md#merge-the-ticket-step-10)).
 
-**Gate:** the PR is merged into the spec branch, the ticket is closed, the coordinator has the
-message. Or the ticket has `blocked` and the coordinator has the message.
+**Gate:** the PR lists each filed `finding` issue under "Findings", or "none". The PR is merged
+into the spec branch, the ticket is closed, the coordinator has the message. Or the ticket has
+`blocked` and the coordinator has the message.
 
 ### 11. Coordinate the sessions
 
-On each message of a ticket session, session event, message of the developer and check-in:
-check the merges, archive the finished sessions, start the unblocked tickets, ask the developer
-about a session without a push for 2 hours ([`coordinate.md`](coordinate.md#coordinate-step-11)).
+Run step 11 on each message of a ticket session, session event, message of the developer and
+check-in ([`coordinate.md`](coordinate.md#coordinate-step-11)):
+
+1. Check the merges and archive the finished sessions.
+2. Start the tickets that are now unblocked.
+3. Ask the developer about a ticket session without a push for 2 hours.
 
 **Gate:** each ticket is closed and merged into the spec branch. Each ticket session is archived.
 
@@ -135,7 +147,8 @@ Merge `origin/main` into the spec branch. Do not commit a generated file of the 
 check command on the spec branch. Open a ready PR to `main` with
 [`templates/spec-pr.md`](templates/spec-pr.md) ([`coordinate.md`](coordinate.md#open-the-spec-pr-step-12)).
 
-**Gate:** the spec PR exists, the check passes on the spec branch, and the developer has the URL.
+**Gate:** the spec PR exists and lists the `finding` issues of all tickets under "Findings", or
+"none". The check command passes on the spec branch. The developer has the URL.
 
 ## Phase C: with the developer, after the run
 
@@ -148,10 +161,13 @@ branch with steps 7 to 9 ([`coordinate.md`](coordinate.md#review-step-13)).
 
 ### 14. Merge to main
 
-Guard: when `main` moved since step 12, merge `origin/main` again, run the checks again, and let
-a sub-agent review the merge commit against both parents for lost changes. Merge the spec PR with a
-merge commit. Delete the `proto/*` branch of the spec. Comment "landed" on each other open spec
-with a spec branch and tell its coordinator ([`coordinate.md`](coordinate.md#merge-to-main-step-14)).
+The details are in [`coordinate.md`](coordinate.md#merge-to-main-step-14).
+
+1. Guard: when `main` moved since step 12, merge `origin/main` again. Run the check command
+   again. A sub-agent reviews the merge commit against both parents for lost changes.
+2. Merge the spec PR with a merge commit.
+3. Delete the `proto/*` branch of the spec.
+4. Broadcast: comment "landed" on each other open spec with a spec branch. Tell its coordinator.
 
 **Gate:** the guard passed. After a conflict resolved by hand, the developer approved again. The
 spec PR is merged, the spec is closed, the broadcast is sent, and only the coordinator is open.
@@ -178,10 +194,11 @@ Run steps 6 to 9.
 
 ### F3. Open the PR to main
 
-Merge `origin/main` into the branch and run the checks again. Open a PR to `main` with
+Merge `origin/main` into the branch. Run the check command again. Open a PR to `main` with
 [`templates/pr.md`](templates/pr.md). Give the developer the URL.
 
-**Gate:** the PR exists, the check passes, and the developer has the URL.
+**Gate:** the PR exists and lists each filed `finding` issue under "Findings", or "none". The
+check command passes. The developer has the URL.
 
 ### F4. Merge after the approval
 
@@ -213,12 +230,13 @@ After the approval of the developer in the session, squash-merge the PR and clos
 | Spec | A GitHub issue with the label `spec`: the goal, the decisions and the tickets of one request. |
 | Ticket | An issue with the label `ticket`: one vertical slice that fits into one session. |
 | Finding | An issue with the label `finding`: a problem beside the main work. |
-| Release | The developer approves the tickets. The agent then adds the label `ready-for-agent`. |
+| Review finding | A result of the automated review (step 9) or of the developer (step 13). It is not an issue. |
+| Release | The developer approves the tickets. The agent then adds the label `ready-for-agent`. A version of the product is a "version release" (skill `release`, ticket #6). |
 | Spec branch | `spec/<spec-n>-<slug>`. Each ticket of the spec merges into it. It goes to `main` only after the approval. |
 | Coordinator | The session of phase A. In phase B it starts the ticket sessions, archives them and opens the spec PR. |
 | Approval | An explicit message of the developer in the session, for example "approved". |
 | Check command | The value in the config. The CI runs the same command. |
-| Workflow version | The version of the package in `VERSION` at the release of a spec. |
+| Workflow version | The version of the package in `VERSION` at the release of the tickets of a spec (step 5). |
 
 ## Findings
 

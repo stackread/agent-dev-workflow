@@ -39,8 +39,8 @@ the package changes only this file (R2-Q2 of spec #1).
 
 ## Generated files
 
-- none. A spec branch does not commit a generated file of this list. The release builds and
-  commits them (R3-Q6 of spec #1).
+- none. A spec branch does not commit a generated file of this list. The version release (skill
+  `release`) builds and commits them (R3-Q6 of spec #1).
 
 ## Docs
 
@@ -49,3 +49,5 @@ the package changes only this file (R2-Q2 of spec #1).
 - Changelog: `CHANGELOG.md`, section "Unreleased"
 - Workflow version: `VERSION`
 - Diagram of the workflow: none
+- ADR folder: none. The decisions are in the spec issues.
+- Run folder of `feature-design`: none

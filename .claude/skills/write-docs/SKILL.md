@@ -93,7 +93,7 @@ allows you to omit it.
 1. Go through each item of [`review.md`](review.md) for each changed text.
 2. Repair each finding for a "must" or "do not" rule.
 3. Run the check command of [`.claude/workflow/config.md`](../../workflow/config.md). It checks
-   the links of the docs and of the workflow files.
+   that the target of each relative link exists. It does not check the anchors.
 4. List each changed document in the PR, section "Docs". If no document changed, write "none" and
    the reason.
 

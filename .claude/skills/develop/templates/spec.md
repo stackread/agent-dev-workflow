@@ -2,7 +2,7 @@
 
 Labels: `spec`. Language: English. No personal data, no real user data.
 
-Workflow version: <content of `VERSION` at the time of the spec>
+Workflow version: <content of `VERSION`, filled in at the release of the tickets (step 5)>
 
 ## Goal
 
@@ -16,8 +16,9 @@ Workflow version: <content of `VERSION` at the time of the spec>
 
 ## Design
 
-- K1 to K3: ADR `<spec-n>-<slug>.md` (the spec number with 4 digits), prototype branch
-  `proto/<YYYY-MM-DD>-<slug>`, run folder `<YYYY-MM-DD>-<slug>/` of `feature-design`.
+- K1 to K3: ADR `<spec-n>-<slug>.md` (the spec number with 4 digits) in the ADR folder of the
+  config, prototype branch `proto/<YYYY-MM-DD>-<slug>`, run folder `<YYYY-MM-DD>-<slug>/` in the
+  run folder of the config.
 - K0: none.
 - Modules of the standards of the config: <…>
 

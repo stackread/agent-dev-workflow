@@ -52,7 +52,7 @@ Use [`templates/spec.md`](templates/spec.md). Title: `Spec: <result for the end 
   prototype branch has, unless the ticket names the branch and the path.
 - For K0, write the decisions of the grilling into the section "Decisions".
 - "Touches" is mandatory: the areas that the spec changes ([Overlap](#overlap-with-open-specs-steps-1-and-5)).
-- "Workflow version" is the content of `VERSION` at the time of the spec.
+- Leave the line "Workflow version" open. Step 5 fills it in.
 - "Out of scope" is mandatory. An AFK agent that sees a gap builds it, if nothing says no.
 - Name the spec branch in the section "Tickets": `spec/<spec-n>-<slug>`. The slug is made from
   the title. It follows the rule for branch names in `AGENTS.md`.
@@ -124,7 +124,9 @@ describe an old `main`. So check each ticket at each release.
    - close it: comment the reason. Then close it as not planned.
    - move it to a new spec: create the new spec. Move the ticket there (recipe "Move a ticket to a
      different spec"). Remove the ticket from the section "Tickets" of this spec.
-5. Add the label `ready-for-agent` to each released ticket (recipe "Add a label").
+5. Add the label `ready-for-agent` to each released ticket (recipe "Add a label"). Write the
+   content of `VERSION` of `origin/main` into the line "Workflow version" of the spec (recipe
+   "Change the body").
 6. Create the spec branch from `origin/main` and push it (recipe "Create a branch from `main`").
 7. Tell the developer which tickets wait for a blocker. The coordinator starts their sessions
    after the merge of the blocker (step 11).

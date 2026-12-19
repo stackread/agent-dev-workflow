@@ -247,6 +247,14 @@ describe('check 5: workflow', () => {
     ]);
   });
 
+  test('fails for "gh api" in a script under the skills', () => {
+    validWorkflow();
+    write('.claude/skills/develop/tool.sh', '#!/bin/sh\ngh api repos/a/b\n');
+    assert.deepEqual(checkWorkflow(root).errors, [
+      `.claude/skills/develop/tool.sh:2: "gh api" outside ${RECIPES_FILE}`,
+    ]);
+  });
+
   test('fails for a config without a section and a template without "Findings"', () => {
     validWorkflow();
     write('.claude/workflow/config.md', '## Repository\n\n- Owner/repo: `a/b`\n- Check command: `c`\n');

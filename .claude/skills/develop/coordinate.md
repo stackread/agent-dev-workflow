@@ -172,7 +172,8 @@ the next turn:
 
 ## Version of the workflow
 
-The spec records the workflow version at its release (line "Workflow version"). When `VERSION`
+The spec records the workflow version at the release of its tickets (line "Workflow version",
+step 5). When `VERSION`
 on `main` differs from it, compare the two versions with semver:
 
 - **PATCH** (only the third number changed): no action.
@@ -189,7 +190,7 @@ Ticket sessions finish on their start version in each case.
 1. Bring the spec branch up to date: `git fetch origin main <spec branch>`,
    `git checkout <spec branch>`, `git merge --no-edit origin/main`. If git reports a conflict,
    repair it, run steps 7 to 9 of `develop` for the repair, and commit. A conflict in a generated
-   file of the config needs no repair by hand: take one side. The release builds it again.
+   file of the config needs no repair by hand: take one side. The version release builds it again.
 2. If the check reports a duplicate identifier after the merge (for example an ADR number),
    renumber the identifier of this spec. Change each link and each mention of it. Commit
    "Renumber <identifier> after the merge of main".

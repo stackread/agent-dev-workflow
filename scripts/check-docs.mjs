@@ -59,12 +59,13 @@ export const REQUIRED_TEXT = [
 
 const SKIP_DIRS = new Set(['.git', 'node_modules']);
 
-function walk(dir, root, out) {
+// Returns the files under dir. Without allFiles, it returns only the Markdown files.
+function walk(dir, root, out, allFiles = false) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     if (SKIP_DIRS.has(entry.name)) continue;
     const full = join(dir, entry.name);
-    if (entry.isDirectory()) walk(full, root, out);
-    else if (entry.isFile() && entry.name.endsWith('.md')) out.push(full);
+    if (entry.isDirectory()) walk(full, root, out, allFiles);
+    else if (entry.isFile() && (allFiles || entry.name.endsWith('.md'))) out.push(full);
   }
   return out;
 }
@@ -292,7 +293,7 @@ export function checkWorkflow(root) {
 
   const skillsDir = join(root, '.claude', 'skills');
   if (existsSync(skillsDir)) {
-    for (const file of walk(skillsDir, root, [])) {
+    for (const file of walk(skillsDir, root, [], true)) {
       const name = rel(root, file);
       if (name === RECIPES_FILE) continue;
       readFileSync(file, 'utf8')

@@ -116,8 +116,9 @@ file of the config.
 
 Send a sub-agent with a fresh context (step 9). Give it these inputs:
 
-- the ticket and the spec (number and text),
-- the diff: `git diff origin/<spec branch>...HEAD`,
+- the ticket and the spec, if there is one (number and text),
+- the diff: `git diff origin/<base>...HEAD`. The base is the spec branch, or `main` in the fast
+  lane and in a finding fix,
 - the paths of the standards of the config, the modules of the ticket, `AGENTS.md` and
   `.claude/skills/write-docs/review.md`,
 - this instruction:
