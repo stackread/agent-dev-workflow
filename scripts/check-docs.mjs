@@ -22,6 +22,10 @@ export const SEED_PREFIXES = ['changelog.d/', 'dev/', 'docs/', 'plugin/', 'tests
 // a failure, until the named ticket rewrites the description. Ticket #3 removed the last entry.
 export const SEED_LONG_DESCRIPTIONS = {};
 
+// Skills that only the developer invokes (R3-Q3 of spec #1). When the folder exists, its SKILL.md
+// must have "disable-model-invocation: true".
+export const DEVELOPER_ONLY_SKILLS = ['release', 'sweep', 'retro'];
+
 // Check 5 (workflow): the core part of develop/SKILL.md ends at this marker. Claude Code attaches
 // only the first 5,000 tokens of a skill again after a compaction. The check counts 4 characters
 // for each token.
@@ -130,6 +134,9 @@ export function checkSkills(root, seedLongDescriptions = SEED_LONG_DESCRIPTIONS)
     if (!data.name) errors.push(`${name}: no "name"`);
     else if (data.name !== entry.name) {
       errors.push(`${name}: "name" is "${data.name}", the folder is "${entry.name}"`);
+    }
+    if (DEVELOPER_ONLY_SKILLS.includes(entry.name) && data['disable-model-invocation'] !== 'true') {
+      errors.push(`${name}: no "disable-model-invocation: true" (only the developer invokes it)`);
     }
     if (!data.description) errors.push(`${name}: no "description"`);
     else if (data.description.length > MAX_DESCRIPTION) {
@@ -318,6 +325,9 @@ export function checkWorkflow(root) {
     }
     if (!/^- Owner\/repo: `[^`/]+\/[^`/]+`/m.test(config)) {
       errors.push(`${CONFIG_FILE}: no line "- Owner/repo: \`<owner>/<repo>\`"`);
+    }
+    if (!/^- Package repository: `[^`/]+\/[^`/]+`/m.test(config)) {
+      errors.push(`${CONFIG_FILE}: no line "- Package repository: \`<owner>/<repo>\`"`);
     }
     if (!/^- Check command: `[^`]+`/m.test(config)) {
       errors.push(`${CONFIG_FILE}: no line "- Check command: \`<command>\`"`);

@@ -30,12 +30,15 @@ Select the lane at step 1.
 
 ### 1. Classify
 
+Read [`sweep`](../sweep/SKILL.md#short-report) and run its short report. Do not start it as a
+skill. Show the short report. Act on nothing.
 Search the open issues with the labels `finding`, `spec` and `ticket` for the request (recipe
 "Search for duplicates"). On a match, follow [`spec.md`](spec.md#request-that-matches-an-open-issue-step-1).
 Read [`classify.md`](classify.md). Set the class K0 to K3. Compare the areas of the change with
 the section "Touches" of each open spec. Select the lane.
 
-**Gate:** the developer has the class, the reason, the lane, and each match or overlap.
+**Gate:** the developer has the short report, the class, the reason, the lane, and each match or
+overlap.
 
 ### 2. Grill or design
 
@@ -231,7 +234,7 @@ After the approval of the developer in the session, squash-merge the PR and clos
 | Ticket | An issue with the label `ticket`: one vertical slice that fits into one session. |
 | Finding | An issue with the label `finding`: a problem beside the main work. |
 | Review finding | A result of the automated review (step 9) or of the developer (step 13). It is not an issue. |
-| Release | The developer approves the tickets. The agent then adds the label `ready-for-agent`. A version of the product is a "version release" (skill `release`, ticket #6). |
+| Release | The developer approves the tickets. The agent then adds the label `ready-for-agent`. A version of the product is a "version release" (skill [`release`](../release/SKILL.md)). |
 | Spec branch | `spec/<spec-n>-<slug>`. Each ticket of the spec merges into it. It goes to `main` only after the approval. |
 | Coordinator | The session of phase A. In phase B it starts the ticket sessions, archives them and opens the spec PR. |
 | Approval | An explicit message of the developer in the session, for example "approved". |
