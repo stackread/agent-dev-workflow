@@ -30,7 +30,7 @@ The age of an item is the number of full days from the date in the column "Age f
 | S1 | Sessions of closed specs | A session of a closed spec is not archived. | Date when the spec closed | Archive the session. |
 | S2 | Merged branches | A branch `ticket/*`, `spec/*`, `finding/*` or `proto/*` is merged and still exists. | Date of the merge | Delete the branch. |
 | S3 | Branches without a PR | A branch has no PR, and its last commit is older than 7 days. | Date of the last commit | Delete the branch. |
-| S4 | Released tickets without a session | An open ticket has `ready-for-agent`, and no session of it runs. | Date when the ticket was created | Tell the coordinator of the spec, or start the session with the start prompt of the ticket. |
+| S4 | Released tickets without a session | An open ticket has `ready-for-agent` and no open blocker, and no session of it runs. | Date when the ticket was created | Tell the coordinator of the spec, or start the session with the start prompt of the ticket. |
 | S5 | Old blocked tickets | An open ticket has `blocked` for more than 7 days. | Date of the label `blocked` | Answer the question in the session of the ticket, or close the ticket as not planned. |
 | S6 | Placeholder specs and specs without tickets | An open spec has the label `idea`, or an open spec has no ticket, and it is older than 14 days. | Date when the spec was created | Close the spec as not planned. |
 | S7 | Old findings | An open `finding` issue is older than 30 days. | Date when the finding was created | Close the finding as not planned, or start a finding fix ("fix finding #n"). |
@@ -51,7 +51,8 @@ environment ([Tools](#tools)).
 4. List the open issues with the labels `ready-for-agent`, `blocked`, `spec`, `idea` and
    `finding` (recipe "List the open issues with a label").
 5. For each open ticket with `ready-for-agent`: find its session IDs (recipe "Find the session
-   IDs of an issue"). Read the state of each session.
+   IDs of an issue"). Read the state of each session. Read the section "Blocked by" of its body
+   and the state of each blocker (recipes "Read an issue", "Read the state of an issue").
 6. For each open ticket with `blocked`: read the date of the label (recipe "Date of the label
    blocked").
 7. For each open spec without the label `idea`: list its tickets.
@@ -69,8 +70,9 @@ environment ([Tools](#tools)).
 - **S3:** each branch without an open PR and without a merged PR, with a last commit older than 7
   days. Leave out the default branch of the config.
 - **S4:** each ticket of step 1.5 without a session ID, or with only archived or failed sessions.
-  Name the "blocked by" issues that are still open. Then the ticket waits for a blocker, not for
-  a session.
+  Leave out the ID of the coordinator of its spec: it is not a session of the ticket. Leave out a
+  ticket with an open "blocked by" issue: it waits for the blocker, and the coordinator starts it
+  later.
 - **S5:** each ticket of step 1.6 with a label date older than 7 days.
 - **S6:** each open spec with `idea`, and each open spec of step 1.7 without a ticket, older than
   14 days.
