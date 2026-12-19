@@ -11,10 +11,10 @@ one **home**. Each other place that needs the fact links to the home.
 
 The paths of the docs are in [`.claude/workflow/config.md`](../../workflow/config.md), section
 "Docs": end-user docs, end-user docs folder, developer docs, entry for developers, changelog,
-changelog fragments. The rules for the language are in section "Standards": the language standard,
-and the developer text rules. When the config names no language standard, the developer text rules
-of the config apply to all text (ASD-STE100). A key with the value "none": skip the part that
-needs it.
+changelog fragments. The rules for the language are in the language standard of the config,
+section "Standards". When the config names no language standard, the
+[developer text rules](developer-text.md) of the package apply to all text (ASD-STE100), and the
+UI text is English. A key with the value "none": skip the part that needs it.
 
 Run the four steps in order. Each step ends on a gate. Do not start the next step before the gate
 is met.
@@ -45,19 +45,19 @@ Use these words in this sense only. Say "entry", not "API doc". Say "home", not 
 
 Find the reader of each text in this table. The language and the style for each reader are in the
 table of audiences of the language standard of the config. Without a language standard, all text
-is English and follows the developer text rules of the config.
+is English and follows the [developer text rules](developer-text.md).
 
 | Text | Reader | Branch file |
 | --- | --- | --- |
 | The end-user docs and the end-user docs folder of the config | End user | [`end-user.md`](end-user.md) |
 | `.github/ISSUE_TEMPLATE/` (issue forms) | End user | [`end-user.md`](end-user.md) |
-| `description` in the front matter of a command of a surface of the config | End user (UI text, class K1) | [`end-user.md`](end-user.md#command-description), and the language standard of the config |
+| `description` in the front matter of a command of the product | End user (UI text, class K1) | [`end-user.md`](end-user.md#command-description), and the language standard of the config |
 | Messages of the tools, chat answers after a command | End user (UI text, class K1) | Not this skill: the language standard of the config |
 | Body of a command, a skill of the product, docstrings of the tools | Agent of the end user | [`developer.md`](developer.md), section "Text for agents" |
 | The developer docs of the config, the entry for developers, ADRs, diagrams, research | Developer | [`developer.md`](developer.md) |
 | `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `THIRD_PARTY_LICENSES.md` | Developer | [`developer.md`](developer.md) |
 | `.claude/skills/`, `AGENTS.md`, `CLAUDE.md` | Agent of the developer | [`developer.md`](developer.md), section "Text for agents" |
-| Issues, PRs, commit messages | Developer | The developer text rules of the config |
+| Issues, PRs, commit messages | Developer | [`developer-text.md`](developer-text.md), or the language standard of the config |
 
 A text with two readers has two parts. Example: a command file has a `description` for the end
 user and a body for the agent. Write each part with the branch file of its reader.
@@ -113,8 +113,8 @@ allows you to omit it.
 ## Rules for all steps
 
 - Write all documentation in English. UI text is in the language of the language standard of the
-  config.
-- Follow the developer text rules of the config for all text of this skill.
+  config, or English without a language standard.
+- Follow the [developer text rules](developer-text.md) for all text of this skill.
 - The end-user docs folder of the config holds only documentation for end users. The developer docs
   of the config hold documentation for developers.
 - Real data of the end user stays local. Use the demo data of the config and anonymized fixtures

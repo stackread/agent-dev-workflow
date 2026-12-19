@@ -7,8 +7,7 @@ a skill of the product, the docstrings of the tools).
 
 The paths are keys of [`.claude/workflow/config.md`](../../workflow/config.md): section "Docs"
 (developer docs, entry for developers, ADR folder, diagram of the workflow) and section
-"Standards" (standards, catalogs, research folder, developer text rules). Skip a kind whose key is
-"none".
+"Standards" (standards, catalogs, research folder). Skip a kind whose key is "none".
 
 The sources of this file are in [`SKILL.md`](SKILL.md#sources-and-licence).
 
@@ -24,9 +23,10 @@ The sources of this file are in [`SKILL.md`](SKILL.md#sources-and-licence).
 | ADRs | `<ADR folder>/<spec-n>-<slug>.md`, the spec number with 4 digits | [ADRs](#adrs) |
 | Diagrams | `<name>.html` and `<name>.png` in the developer docs | [Diagrams](#diagrams) |
 | Research and catalogs | The research folder, the pattern catalog and the reference catalog of the config | [Research](#research) |
-| Community files | `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `THIRD_PARTY_LICENSES.md` | The developer text rules of the config. Link to the home of each fact in the developer docs and in the skills. |
+| Community files | `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `THIRD_PARTY_LICENSES.md` | [Developer text rules](developer-text.md). Link to the home of each fact in the developer docs and in the skills. |
 
-All developer text is in English and follows the developer text rules of the config (ASD-STE100).
+All developer text is in English and follows the [developer text rules](developer-text.md)
+(ASD-STE100), or the rules for developer text of the language standard of the config.
 
 ## Entry for developers
 
@@ -141,7 +141,7 @@ The design standard and the language standard each have a core file and modules.
 - Each rule has a unique identifier, for example `W-22`. Do not reuse an identifier.
 - A new module must be in the load matrix.
 
-The docs check of the config can test these rules.
+The docs check of the config tests these rules, if it has a check for them.
 
 ## ADRs
 
@@ -156,7 +156,7 @@ issue is the record.
 - A spec has one ADR. Write a second decision of the same spec into that ADR.
 - A new PT entry of the pattern catalog or REF entry of the reference catalog of the config
   takes the next free number of its prefix.
-- The docs check of the config should fail in these cases:
+- If the docs check of the config has a check for it, it fails in these cases:
   - Two files in the ADR folder have the same number.
   - The pattern catalog has a PT number two times.
   - The reference catalog has a REF identifier two times.
@@ -187,8 +187,8 @@ of the config, REF-D1 to REF-D4).
 ## Research
 
 Research for a design lives in the research folder of the config. Sources live in the reference
-catalog, patterns in the pattern catalog. Give each source its URL or repository, its version and the date when you read
-it. The method is in [`feature-design/research.md`](../feature-design/research.md).
+catalog, patterns in the pattern catalog. Give each source its URL or repository, its version and
+the date when you read it. The method is in [`feature-design/research.md`](../feature-design/research.md).
 
 ## Done when
 

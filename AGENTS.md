@@ -12,8 +12,7 @@ still name paths of that repository. The tickets of the first spec repair these 
 
 - The facts of this repository are in `.claude/workflow/config.md`: owner/repo, check command,
   labels, standards, generated files. A skill reads a fact there.
-- The check command is `scripts/check.sh`. Where a skill names `tools/check.sh`, run
-  `scripts/check.sh`. The CI runs the same command on each pull request.
+- The check command is `scripts/check.sh`. The CI runs the same command on each pull request.
 - A path of `beancount-plugin` in a skill that does not exist here: read the file in
   `b0r1sp/beancount-plugin`, or skip the step and write the assumption into the PR.
 

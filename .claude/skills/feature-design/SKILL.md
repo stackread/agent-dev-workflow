@@ -14,7 +14,9 @@ Read the facts of the repository in [`.claude/workflow/config.md`](../../workflo
 section "Standards" for the standards and the catalogs, section "Surfaces of the end user" for the
 UI and the prototype, section "Docs" for the run folder and the ADR folder. A key with the value
 "none": skip the part of the step that needs it, and write "none in the config" into the artifact.
-When the config names no language standard, the developer text rules of the config apply.
+When the config names no language standard, the
+[developer text rules](../write-docs/developer-text.md) of the package apply, and the UI text is
+English.
 
 The steps are fixed. Each step ends at a **gate**. Do not start the next step before the gate is
 met. Write the artifacts of a run into `<run folder>/<YYYY-MM-DD>-<slug>/`, with the templates in
@@ -23,14 +25,14 @@ config. If it is "none", use `design-runs/` on the prototype branch.
 
 Reply to the developer in the language of the developer's message, in the style of the replies in
 `AGENTS.md`. Write the artifacts in English. Write the UI text in the language that the language
-standard names.
+standard names, or in English without a language standard.
 
 ## Terms
 
 | Term | Meaning |
 | --- | --- |
 | Developer | The person who writes the request in this repository and answers the questions of the workflow. The developer knows the code: ask technical questions directly. |
-| End user | The person who uses the product on a surface of the config. The design is for the end user. The developer answers for the end user. In the standards, "user" means the end user. |
+| End user | The person who uses the product on a surface of the end user (config). The design is for the end user. The developer answers for the end user. In the standards, "user" means the end user. |
 | Request | The prompt of the developer. Each request is new: classify it on its own. The requests in the examples of this workflow are examples, not a fixed list. |
 | Standards | The design standard and the language standard of the config, each with its core file, its modules and its load matrix. |
 

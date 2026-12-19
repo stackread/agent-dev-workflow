@@ -20,5 +20,6 @@ Status: accepted, <YYYY-MM-DD>
 
 ## Sources
 
-- Prototype and run folder: branch `proto/<YYYY-MM-DD>-<slug>`, folder `<run folder>/<YYYY-MM-DD>-<slug>/`
+- Prototype and run folder: branch `proto/<YYYY-MM-DD>-<slug>`,
+  folder `<run folder>/<YYYY-MM-DD>-<slug>/`
 - References: <entries of the reference catalog of the config>

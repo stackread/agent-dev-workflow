@@ -29,13 +29,10 @@ the package changes only this file (R2-Q2 of spec #1).
 
 ## Standards
 
-The skills `grilling`, `feature-design` and `write-docs` read these keys. A value "none" means:
-skip the step that needs it, and use the default that the skill names.
+The skills `grilling`, `feature-design` and `write-docs` read these keys.
 
 - Design standard: none
-- Language standard: none. Developer text follows the ASD-STE100 rules in `AGENTS.md`.
-- Developer text rules: `AGENTS.md`, section "Replies to the developer" (ASD-STE100). This is the
-  default when the config names no language standard.
+- Language standard: none
 - UI checker: none
 - Pattern catalog: none
 - Reference catalog: none
@@ -67,7 +64,7 @@ The skill `write-docs` reads these keys.
 - Developer docs: `AGENTS.md`, `.claude/skills/`, this file
 - Entry for developers: `AGENTS.md`
 - Changelog: `CHANGELOG.md`, section "Unreleased"
-- Changelog fragments: none. A ticket writes its entry into the changelog, section "Unreleased".
+- Changelog fragments: none
 - Format of the changelog fragments: none
 - Docs check: `scripts/check.sh`, checks "skills" and "links"
 - Workflow version: `VERSION`

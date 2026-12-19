@@ -1,7 +1,7 @@
 # /<plugin>:<name>
 
-<!-- Command page for <docs>/reference/ (the end-user docs folder of the config). Keep the order of the sections. Omit a section only where
-end-user.md allows it. -->
+<!-- Command page for <docs>/reference/ (the end-user docs folder of the config). Keep the order
+of the sections. Omit a section only where end-user.md allows it. -->
 
 ## What it does
 

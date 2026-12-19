@@ -13,7 +13,7 @@ whose key is "none".
 1. **This repository, all branches.** The existing code is the first base.
    - `git branch -a`, then `git log --oneline origin/<branch>` and
      `git diff --stat main...origin/<branch>` for each branch that is not merged.
-   - The code of each surface of the config: tools, commands, the UI source and its README.
+   - The code of the product: the commands, the tools, the UI source of the config and its README.
    - Research documents: the research folder of the config.
    - ADRs: the ADR folder of the config, or the section "Decisions" of the closed specs.
 2. **The pattern catalog** of the config: which pattern fits, and which code is its base.

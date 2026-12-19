@@ -37,8 +37,8 @@ finding, or write the reason into the PR, section "Review findings".
 ## Prefer
 
 9. **Developer text rules.** Short sentences, one idea per sentence, active voice, steps as a
-   numbered list, one word for one thing, no filler words (the developer text rules of the
-   config).
+   numbered list, one word for one thing, no filler words
+   ([developer text rules](developer-text.md), or the language standard of the config).
 10. **Templates.** A command page, a guide, a reference entry and a changelog entry follow their
     template in [`templates/`](templates/), in the order of the template.
 11. **Real questions.** "Common questions" holds only questions from the

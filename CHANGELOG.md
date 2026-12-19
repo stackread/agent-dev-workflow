@@ -27,10 +27,12 @@ phase, PATCH needs no action.
 - The skill `grilling`: one skill with the roots for K0, for a docs-only change and for a design,
   with the source and the licence of the original by Matt Pocock. It replaces
   `develop/grilling.md` and `feature-design/grilling.md`.
-- New keys in `.claude/workflow/config.md` for `feature-design` and `write-docs`: developer text
-  rules, pattern catalog, reference catalog, research folder, UI source, demo data, dev server,
-  screenshot tool, end-user docs folder, docs site navigation, entry for developers, changelog
-  fragments and their format, docs check.
+- `write-docs/developer-text.md`: the ASD-STE100 rules, the default when the config names no
+  language standard.
+- New keys in `.claude/workflow/config.md` for `feature-design` and `write-docs`: pattern
+  catalog, reference catalog, research folder, UI source, demo data, dev server, screenshot tool,
+  end-user docs folder, docs site navigation, entry for developers, changelog fragments and their
+  format, docs check.
 
 ### Changed
 

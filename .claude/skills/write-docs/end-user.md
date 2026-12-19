@@ -108,7 +108,7 @@ Each item has exactly one entry: a heading whose anchor is the name of the item.
 
 | Item | Source of truth | Entry |
 | --- | --- | --- |
-| Command | The command file of a surface of the config | A command page with [`templates/command-page.md`](templates/command-page.md) |
+| Command | The command file of the product | A command page with [`templates/command-page.md`](templates/command-page.md) |
 | Tool (for example an MCP tool) | The code that defines the tool | [`templates/reference-entry.md`](templates/reference-entry.md) |
 | Environment variable | The code that reads the variable | [`templates/reference-entry.md`](templates/reference-entry.md) |
 
@@ -173,8 +173,9 @@ section.
 
 ## Rules for end-user text
 
-- Write in English, with the developer text rules of the config, or the rules for end users in
-  the table of audiences of the language standard. Write steps as a numbered list.
+- Write in English, with the [developer text rules](developer-text.md), or the rules for end
+  users in the table of audiences of the language standard of the config. Write steps as a
+  numbered list.
 - Give each command, file, path and variable exactly, in code format.
 - In `<docs>/`, write relative links only to files of `<docs>/`. Each link and each anchor must
   resolve.
