@@ -1,1 +1,11 @@
 # agent-dev-workflow
+
+Skills and scripts for a development workflow with AI agents: grill the developer, write a spec
+and tickets as GitHub issues, build each ticket in its own session away from keyboard, review,
+merge and release.
+
+State: bootstrap (version 0.1.0). The skills in `.claude/skills/` are a seed copy from
+`b0r1sp/beancount-plugin`. Version 1.0.0 is the first version for use in other repositories.
+
+The working rules for agents are in [`AGENTS.md`](AGENTS.md). The changes are in
+[`CHANGELOG.md`](CHANGELOG.md). The licence is in [`LICENSE`](LICENSE).
