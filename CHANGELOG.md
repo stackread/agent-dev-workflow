@@ -6,6 +6,8 @@ phase, PATCH needs no action.
 
 ## Unreleased
 
+## 1.0.0 - 2026-12-19
+
 ### Added
 
 - The check command `scripts/check.sh` and the CI. (#2)
