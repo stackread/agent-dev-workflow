@@ -16,11 +16,15 @@
 # When the update.sh of the tag differs from this script, this script runs the update.sh of the
 # tag, so that the rules of the new version apply.
 #
-# Usage: update.sh [--from <git URL or folder>] [--target <dir>] vX.Y.Z
+# Usage: update.sh [--from <git URL or folder>] [--target <dir>] [--force] vX.Y.Z
 #   --from    the package repository. Default: https://github.com/b0r1sp/agent-dev-workflow.git
 #   --target  the repository that uses the package. Default: the git repository of the working
 #             directory.
-# It exits 1 on an error and changes no file before the clone of the tag succeeds.
+#   --force   copy also when .claude/skills or .claude/workflow has uncommitted changes.
+# It exits 1 on an error and changes no file before the clone of the tag succeeds. It stops
+# without a change when the target has uncommitted changes in .claude/skills or
+# .claude/workflow (other than config.md), because the copy overwrites them.
+# It needs git, node (for the hook) and sha256sum or shasum.
 
 set -u
 
@@ -29,6 +33,7 @@ SCRIPTS="session-facts.sh update.sh check.mjs frontier.mjs"
 HOOK_COMMAND='bash "$CLAUDE_PROJECT_DIR"/.claude/workflow/scripts/session-facts.sh'
 
 from="$DEFAULT_FROM"
+force=0
 target=""
 tag=""
 tmp=""
@@ -77,11 +82,15 @@ while [ "$#" -gt 0 ]; do
       target="$2"
       shift 2
       ;;
+    --force)
+      force=1
+      shift
+      ;;
     v[0-9]*)
       tag="$1"
       shift
       ;;
-    *) die "unknown argument \"$1\". Usage: update.sh [--from <git URL or folder>] [--target <dir>] vX.Y.Z" ;;
+    *) die "unknown argument \"$1\". Usage: update.sh [--from <git URL or folder>] [--target <dir>] [--force] vX.Y.Z" ;;
   esac
 done
 
@@ -95,6 +104,15 @@ if [ -z "$target" ]; then
 fi
 [ -d "$target" ] || die "the target \"$target\" is not a folder"
 target="$(cd "$target" && pwd)"
+
+# Uncommitted changes in the folders of the copy: the copy would overwrite them.
+if [ "$force" -eq 0 ] && git -C "$target" rev-parse --git-dir > /dev/null 2>&1; then
+  dirty="$(git -C "$target" status --porcelain --untracked-files=all -- .claude/skills .claude/workflow ':(exclude).claude/workflow/config.md' 2> /dev/null)"
+  if [ -n "$dirty" ]; then
+    echo "$dirty" | sed 's/^/   /' >&2
+    die "the target has uncommitted changes in .claude/skills or .claude/workflow. Commit or discard them, or run with --force."
+  fi
+fi
 
 # A local folder as the source: clone it with file://, so that --depth applies.
 source="$from"
@@ -152,12 +170,14 @@ echo ".claude/workflow/VERSION" >> "$tmp/new-paths"
 changed=()
 removed=()
 kept=()
+: > "$tmp/old-paths"
 if [ -f "$workflow/checksums" ]; then
   while read -r hash path; do
     case "$hash" in
       '' | '#'*) continue ;;
     esac
     path="${path#\*}"
+    echo "$path" >> "$tmp/old-paths"
     file="$target/$path"
     [ -f "$file" ] || continue
     current="$(sha256_of "$file")"
@@ -174,6 +194,15 @@ if [ -f "$workflow/checksums" ]; then
     fi
   done < "$workflow/checksums"
 fi
+
+# Files of the repository that are not in the old copy and that the new copy overwrites.
+foreign=()
+while IFS=$'\t' read -r src dst; do
+  if [ -f "$target/$dst" ] && ! grep -Fxq -- "$dst" "$tmp/old-paths" \
+    && ! cmp -s "$pkg/$src" "$target/$dst"; then
+    foreign+=("$dst")
+  fi
+done < "$tmp/copy.tsv"
 
 # Copy the files.
 while IFS=$'\t' read -r src dst; do
@@ -230,6 +259,9 @@ echo "update.sh: copied agent-dev-workflow $tag into $target (old version: ${old
 echo "- files: $(grep -c '' "$tmp/copy.tsv") copied, ${#removed[@]} removed"
 for path in "${changed[@]+"${changed[@]}"}"; do
   echo "- overwritten, the repository had changed it: $path"
+done
+for path in "${foreign[@]+"${foreign[@]}"}"; do
+  echo "- overwritten, a file of the repository that was not in the old copy: $path"
 done
 for path in "${removed[@]+"${removed[@]}"}"; do
   echo "- removed, not in $tag: $path"

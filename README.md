@@ -17,6 +17,10 @@ The working rules for agents are in [`AGENTS.md`](AGENTS.md). The changes are in
 A repository that uses the package holds a read-only copy of it. `scripts/update.sh` writes the
 copy. Install and update are the same command. An update is a fast-lane change of that repository.
 
+The script needs `git`, `node` and `sha256sum` or `shasum`. It stops without a change when the
+repository has uncommitted changes in `.claude/skills` or `.claude/workflow` (other than
+`config.md`). `--force` copies anyway.
+
 1. Clone the package, or use the copy of an earlier install.
 2. In the repository that uses the package, run the script with the tag of the version:
 
@@ -45,13 +49,15 @@ The script writes these files:
 
 The script never writes `.claude/workflow/config.md`. It removes a file of the old copy that the
 new version does not have, unless the repository changed the file. It names each copied file
-that the repository changed, and overwrites it. When the `update.sh` of the tag differs from the
+that the repository changed, and each file of the repository that the copy replaces. It
+overwrites both. When the `update.sh` of the tag differs from the
 running script, the running script starts the `update.sh` of the tag.
 
 ## Copy check
 
 `node .claude/workflow/scripts/check.mjs` fails when a copied file is missing or differs from its
-checksum in `.claude/workflow/checksums`. It names each such file. A repository changes only
+checksum in `.claude/workflow/checksums`. It names each such file. It also fails when the file
+`checksums` is missing or has no entries. It does not find a new file in a copied folder. A repository changes only
 `.claude/workflow/config.md`. Give a gap of the package to the package, not to the copy. Run
 `update.sh` again to restore the copy.
 

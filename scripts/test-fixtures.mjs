@@ -68,6 +68,12 @@ export function initRepo(dir, env, files) {
   git(dir, env, 'commit', '--quiet', '-m', 'Initial commit');
 }
 
+// Commits all changes of a repository.
+export function commitAll(dir, env, message = 'Commit') {
+  git(dir, env, 'add', '--all');
+  git(dir, env, 'commit', '--quiet', '--allow-empty', '-m', message);
+}
+
 // Writes an executable script "gh" into a folder and returns a PATH with the folder first.
 export function fakeGh(binDir, script) {
   mkdirSync(binDir, { recursive: true });

@@ -12,7 +12,7 @@
 // It prints one line "-- copy: pass|FAIL" and exits 1 when the check fails.
 
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -50,6 +50,9 @@ export function checkCopy(root) {
   }
   const parsed = parseChecksums(readFileSync(file, 'utf8'));
   errors.push(...parsed.errors);
+  if (parsed.entries.length === 0) {
+    errors.push(`${CHECKSUMS_FILE}: no checksums. Run update.sh to write the copy and the checksums.`);
+  }
   for (const { hash, path } of parsed.entries) {
     const copied = join(root, path);
     if (!existsSync(copied)) {
@@ -94,6 +97,16 @@ function main(argv) {
   return run(root);
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+// Compare the real paths: a path through a symlink (for example /tmp on macOS) must also run main.
+function isEntryPoint() {
+  if (!process.argv[1]) return false;
+  try {
+    return realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return false;
+  }
+}
+
+if (isEntryPoint()) {
   process.exitCode = main(process.argv.slice(2));
 }

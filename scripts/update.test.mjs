@@ -5,7 +5,14 @@ import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { after, before, describe, test } from 'node:test';
 import { join } from 'node:path';
 
-import { SCRIPTS_DIR, initRepo, packageRepo, run, sandbox } from './test-fixtures.mjs';
+import {
+  SCRIPTS_DIR,
+  commitAll,
+  initRepo,
+  packageRepo,
+  run,
+  sandbox,
+} from './test-fixtures.mjs';
 
 const SCRIPT = join(SCRIPTS_DIR, 'update.sh');
 const MY_CONFIG = '# Workflow config of the target\n';
@@ -20,13 +27,17 @@ describe('update.sh', () => {
     pkg = join(box.dir, 'package');
     packageRepo(pkg, box.env);
     target = join(box.dir, 'target');
-    initRepo(target, box.env, { '.claude/workflow/config.md': MY_CONFIG });
+    // The target has its own SKILL.md in the folder of a skill of the package.
+    initRepo(target, box.env, {
+      '.claude/workflow/config.md': MY_CONFIG,
+      '.claude/skills/demo/SKILL.md': 'Own skill.\n',
+    });
   });
 
   after(() => box.cleanup());
 
-  function update(tag, dir = target) {
-    return run('bash', [SCRIPT, '--from', pkg, '--target', dir, tag], {
+  function update(tag, ...flags) {
+    return run('bash', [SCRIPT, '--from', pkg, '--target', target, ...flags, tag], {
       env: box.env,
       check: false,
     });
@@ -81,6 +92,11 @@ describe('update.sh', () => {
     ]);
     assert.match(result.stdout, /^Changelog entry of 1\.0\.0:$/m);
     assert.match(result.stdout, /^- First version\.$/m);
+    assert.match(
+      result.stdout,
+      /^- overwritten, a file of the repository that was not in the old copy: \.claude\/skills\/demo\/SKILL\.md$/m,
+    );
+    commitAll(target, box.env, 'Install 1.0.0');
   });
 
   test('updates to a new version: removes old files, prints the new changelog entries', () => {
@@ -105,10 +121,12 @@ describe('update.sh', () => {
     assert.equal(after.hooks.SessionStart.length, 1);
     assert.deepEqual(after.permissions, { allow: ['Bash(ls:*)'] });
     assert.match(result.stdout, /the SessionStart hook for session-facts\.sh is present/);
+    commitAll(target, box.env, 'Update 1.1.0');
   });
 
-  test('names a copied file that the repository changed, and restores it', () => {
+  test('names a committed change of a copied file, and restores it', () => {
     writeFileSync(join(target, '.claude/skills/demo/new.md'), 'Changed here.\n');
+    commitAll(target, box.env, 'Change a copied file');
     const result = update('v1.1.0');
     assert.equal(result.status, 0, result.stderr);
     assert.match(
@@ -116,5 +134,25 @@ describe('update.sh', () => {
       /^- overwritten, the repository had changed it: \.claude\/skills\/demo\/new\.md$/m,
     );
     assert.equal(read('.claude/skills/demo/new.md'), 'New file.\n');
+    commitAll(target, box.env, 'Restore');
+  });
+
+  test('stops on an uncommitted change in the copy, and copies with --force', () => {
+    writeFileSync(join(target, '.claude/skills/demo/new.md'), 'Not committed.\n');
+    const stopped = update('v1.1.0');
+    assert.equal(stopped.status, 1);
+    assert.match(stopped.stderr, /uncommitted changes/);
+    assert.equal(read('.claude/skills/demo/new.md'), 'Not committed.\n');
+
+    const forced = update('v1.1.0', '--force');
+    assert.equal(forced.status, 0, forced.stderr);
+    assert.equal(read('.claude/skills/demo/new.md'), 'New file.\n');
+  });
+
+  test('ignores an uncommitted change of config.md', () => {
+    writeFileSync(join(target, '.claude/workflow/config.md'), `${MY_CONFIG}More.\n`);
+    const result = update('v1.1.0');
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(read('.claude/workflow/config.md'), `${MY_CONFIG}More.\n`);
   });
 });

@@ -259,7 +259,7 @@ main() {
 
   # 6. GitHub facts, round 2: the spec and the spec PR of a ticket, and the workflow version.
   local spec_body_status=1 spec_pr_status=1
-  if [ "$gh_ok" -eq 1 ] && [ -n "$spec_number" ] && { [ "$kind" = spec ] || [ "$issue_status" -eq 0 ]; }; then
+  if [ "$gh_ok" -eq 1 ] && [ -n "$spec_number" ]; then
     run_limited "$GH_LIMIT" "$tmp/spec" gh api "repos/$repo/issues/$spec_number" \
       --jq '[.state, (first(.body // "" | capture("Workflow version: *`?(?<v>[0-9]+[.][0-9]+[.][0-9]+)") | .v) // "")] | @tsv' &
     local spec_pid=$!

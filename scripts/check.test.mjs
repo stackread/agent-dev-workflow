@@ -1,12 +1,20 @@
 // Tests of scripts/check.mjs: the unit functions, and the path update.sh -> change -> check.
 
 import assert from 'node:assert/strict';
-import { rmSync, writeFileSync } from 'node:fs';
+import { rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { after, before, describe, test } from 'node:test';
 import { join } from 'node:path';
 
 import { checkCopy, checksum, parseChecksums } from './check.mjs';
-import { SCRIPTS_DIR, initRepo, packageRepo, run, sandbox, writeFiles } from './test-fixtures.mjs';
+import {
+  SCRIPTS_DIR,
+  commitAll,
+  initRepo,
+  packageRepo,
+  run,
+  sandbox,
+  writeFiles,
+} from './test-fixtures.mjs';
 
 const HASH = 'a'.repeat(64);
 
@@ -40,6 +48,13 @@ describe('checkCopy', () => {
     assert.match(errors[0], /checksums: missing/);
   });
 
+  test('fails on a checksums file without entries', () => {
+    writeFiles(box.dir, { '.claude/workflow/checksums': '# only a comment\n' });
+    const { errors } = checkCopy(box.dir);
+    assert.equal(errors.length, 1);
+    assert.match(errors[0], /no checksums/);
+  });
+
   test('fails on a missing file and on a different file, and names each file', () => {
     writeFiles(box.dir, { 'same.md': 'same\n', 'changed.md': 'changed\n' });
     const same = checksum(join(box.dir, 'same.md'));
@@ -67,13 +82,16 @@ describe('check.mjs after update.sh', () => {
   });
   after(() => box.cleanup());
 
-  const update = () =>
-    run('bash', [join(SCRIPTS_DIR, 'update.sh'), '--from', pkg, '--target', target, 'v1.1.0'], {
-      env: box.env,
-    });
+  // --force: the restore after a change that is not committed.
+  const update = (...flags) =>
+    run(
+      'bash',
+      [join(SCRIPTS_DIR, 'update.sh'), '--from', pkg, '--target', target, ...flags, 'v1.1.0'],
+      { env: box.env },
+    );
   // The copied check.mjs finds the root from its own place.
-  const check = () =>
-    run('node', [join(target, '.claude/workflow/scripts/check.mjs')], {
+  const check = (dir = target) =>
+    run('node', [join(dir, '.claude/workflow/scripts/check.mjs')], {
       cwd: box.dir,
       env: box.env,
       check: false,
@@ -81,9 +99,23 @@ describe('check.mjs after update.sh', () => {
 
   test('passes after update.sh', () => {
     update();
+    commitAll(target, box.env, 'Install');
     const result = check();
     assert.equal(result.status, 0, result.stdout);
     assert.match(result.stdout, /^-- copy: pass$/m);
+  });
+
+  test('runs also through a symlink to the repository', () => {
+    const link = join(box.dir, 'link');
+    symlinkSync(target, link);
+    writeFileSync(join(target, '.claude/skills/demo/new.md'), 'changed\n');
+    try {
+      const result = check(link);
+      assert.equal(result.status, 1, result.stdout);
+      assert.match(result.stdout, /^-- copy: FAIL$/m);
+    } finally {
+      writeFileSync(join(target, '.claude/skills/demo/new.md'), 'New file.\n');
+    }
   });
 
   test('fails after a change of a copied file and names the file', () => {
@@ -95,7 +127,7 @@ describe('check.mjs after update.sh', () => {
   });
 
   test('passes again after update.sh restores the copy', () => {
-    update();
+    update('--force');
     assert.equal(check().status, 0);
   });
 

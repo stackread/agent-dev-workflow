@@ -127,6 +127,26 @@ describe('session-facts.sh', () => {
     assert.doesNotMatch(result.stdout, /fact not available/);
   });
 
+  test('prints the spec facts when only the call for the ticket fails', () => {
+    const path = fakeGh(
+      join(box.dir, 'bin-half'),
+      [
+        'case "$*" in',
+        '  *issues/2\\ *) exit 1 ;;',
+        '  *issues/1\\ *) printf "open\\t1.0.0\\n" ;;',
+        '  *pulls*) ;;',
+        '  *) exit 1 ;;',
+        'esac',
+      ].join('\n'),
+    );
+    const result = facts(path, 'ticket/2-demo-ticket');
+    assert.equal(result.status, 0);
+    assert.match(result.stdout, /^- fact not available: ticket #2: gh api failed/m);
+    assert.match(result.stdout, /^- spec #1: open$/m);
+    assert.match(result.stdout, /^- PR of spec\/1-demo-spec: none$/m);
+    assert.match(result.stdout, /^- workflow version: 1\.0\.0 on origin\/main, the same as spec #1$/m);
+  });
+
   test('prints the facts of a spec branch, without counts against a spec branch', () => {
     const path = fakeGh(join(box.dir, 'bin-fail'), 'exit 1');
     const result = facts(path, 'spec/1-demo-spec');

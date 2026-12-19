@@ -256,11 +256,11 @@ The decisions of spec `b0r1sp/beancount-plugin#378`, the origin of this section.
 
 ## Resume
 
-After a resume or a compaction, find the facts first. The `SessionStart` hook runs
-`session-facts.sh` and adds its lines to the context: `.claude/workflow/scripts/session-facts.sh`
-in a repository that uses the package, `scripts/session-facts.sh` in the package. Without these
-lines, run the script yourself. The section "Hook for resume" of the README of the package
-`agent-dev-workflow` describes the hook and the script.
+After a resume or a compaction, find the facts first. In a repository that uses the package, the
+`SessionStart` hook runs `.claude/workflow/scripts/session-facts.sh`. The hook adds the lines of
+the script to the context. The package itself has no hook: run `bash scripts/session-facts.sh`.
+Without the lines, run the script yourself. The section "Hook for resume" of the README of the
+package `agent-dev-workflow` describes the hook and the script.
 
 Go through the table from the top. Do each action whose fact is true. An action that ends the
 session ends the list.
@@ -268,11 +268,11 @@ session ends the list.
 | Fact | Action |
 | --- | --- |
 | `fact not available: <reason>` | Find the fact with `git` or a recipe of [`recipes.md`](recipes.md). Do not guess it. |
-| `uncommitted files` or `unpushed commits` above 0 | Commit and push the work as a work-in-progress commit first. |
-| `commits against origin/spec/…`: behind above 0, on `ticket/*` | Merge the spec branch before you continue: `git merge --no-edit origin/<spec branch>`. Run the check command. |
-| `commits against origin/main`: behind above 0, on `finding/*` or a fast-lane `ticket/*` | Merge `origin/main` before step F3. |
+| `uncommitted files` or `unpushed commits` above 0, or `the branch is not on origin` | Commit and push the work as a work-in-progress commit first. |
 | `PR of ticket/…`: merged | Do the rest of step 10 (close, label, message), then end the session. |
 | `ticket #<n>`: label `blocked` | The ticket waits for the developer. Do not continue it. End the session. |
+| `commits against origin/spec/…`: behind above 0, on `ticket/*` | Merge the spec branch before you continue: `git merge --no-edit origin/<spec branch>`. Run the check command. |
+| `commits against origin/main`: behind above 0, on `finding/*` or a fast-lane `ticket/*` | Merge `origin/main` before step F3. |
 | `ticket #<n>` or `finding #<n>`: open | Continue at the first step whose gate is not met. |
 | Branch `spec/*`, this session is the coordinator | Run step 11. |
 | `PR of spec/…`: open | Continue at step 13. |
