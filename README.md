@@ -14,15 +14,15 @@ Run `scripts/check.sh` before each commit.
 Only the developer starts a version release. The skill
 [`release`](.claude/skills/release/SKILL.md) has the steps.
 
-1. Ask for a release in a session, for example "make a release" or "release 1.2.0".
+1. Type `/release` or `/release 1.2.0` in a session. The model does not start the skill by itself.
 2. Confirm the version that the agent proposes.
 3. Read the release PR from `release/<version>` and approve it in the session.
 4. The agent merges the PR. The workflow
    [`.github/workflows/release.yml`](.github/workflows/release.yml) creates the tag
    `v<version>` and the GitHub release. The agent gives you the URL.
 
-The release command `node scripts/release.mjs <version>` writes `VERSION` and moves "Unreleased"
-of `CHANGELOG.md` into `## <version> - <date>`. It changes no file on an error.
+The release command and the tag workflow are in the section "Release" of
+[`.claude/workflow/config.md`](.claude/workflow/config.md).
 
 The working rules for agents are in [`AGENTS.md`](AGENTS.md). The changes are in
 [`CHANGELOG.md`](CHANGELOG.md). The licence is in [`LICENSE`](LICENSE).

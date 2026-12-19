@@ -1,6 +1,6 @@
 ---
 name: release
-description: Version release of this repository - propose the version from the release impact of the merged specs and PRs since the last tag, prepare the branch release/<version> with the release command of the config, open the release PR, merge it after the approval of the developer, and check the tag and the GitHub release that the tag workflow creates. Only the developer starts it, for example "release 1.2.0", "make a release" or "erstelle ein Release".
+description: Version release of this repository - propose the version from the release impact of the merged specs and PRs since the last tag, prepare the branch release/<version> with the release command of the config, open the release PR, merge it after the approval of the developer, and check the tag and the GitHub release that the tag workflow creates. Only the developer starts it with the command /release, for example "/release" or "/release 1.2.0".
 disable-model-invocation: true
 ---
 
@@ -34,7 +34,8 @@ Each spec has the line "Release impact": none, patch, minor or major.
    for example in a cloud session, run `git fetch --unshallow origin <default branch>` first.
 2. Find the last tag: `git describe --tags --abbrev=0 origin/<default branch>`, for example
    `v1.1.0`. Without a tag, the last version is the version in the workflow version file of the
-   config, and the range is the whole history.
+   config, and the range is the whole history: in items 3 and 5, write
+   `origin/<default branch>` instead of `v<last version>..origin/<default branch>`.
 3. List the merge commits since the tag:
    `git log --merges --first-parent --oneline v<last version>..origin/<default branch>`.
 4. For each merged spec (branch `spec/<spec-n>-<slug>`), read the line "Release impact" of the
@@ -98,9 +99,14 @@ creates the annotated tag `v<version>` on the merge commit and a GitHub release 
    workflow").
 2. Read the tag (recipe "Read a tag") and the release (recipe "Read a release").
 3. When both exist, tell the developer the URL of the release.
-4. When the run failed, read the failed step in the run. Repair the cause in a new PR when the
-   cause is in the repository, for example a missing changelog section. Then re-run the failed
-   jobs (recipe "Re-run the failed jobs of a run"). Tell the developer the URL of the run.
+4. When the run failed, read the failed step in the run.
+   - A temporary cause, for example a network error: re-run the failed jobs (recipe "Re-run the
+     failed jobs of a run"). A re-run keeps a tag or a release of the first run.
+   - A cause in the merge commit, for example a missing changelog section: a re-run reads the
+     same commit and fails again. Tell the developer the cause. The developer creates the
+     missing tag or release on GitHub by hand.
+
+   Tell the developer the URL of the run.
 
 **Gate:** the tag `v<version>` and the GitHub release exist, and the developer has the URL of the
 release. Or the developer has the URL of the failed run and the cause.

@@ -28,6 +28,7 @@ jobs:
       HEAD_REF: ${{ github.event.pull_request.head.ref }}
       MERGE_SHA: ${{ github.event.pull_request.merge_commit_sha }}
       GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -68,8 +69,15 @@ jobs:
         env:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
-          if git ls-remote --exit-code --tags origin "refs/tags/v$VERSION" > /dev/null; then
-            echo "::error::The tag v$VERSION exists already."
+          # A re-run of the job finds the tag of the first run. Keep it when it is on the merge
+          # commit.
+          existing="$(git ls-remote origin "refs/tags/v$VERSION^{}" | cut -f 1)"
+          if [ -n "$existing" ]; then
+            if [ "$existing" = "$MERGE_SHA" ]; then
+              echo "The tag v$VERSION exists on the merge commit. Keep it."
+              exit 0
+            fi
+            echo "::error::The tag v$VERSION exists on $existing, not on the merge commit $MERGE_SHA."
             exit 1
           fi
           git config user.name "github-actions[bot]"
@@ -81,4 +89,8 @@ jobs:
         env:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
+          if gh release view "v$VERSION" > /dev/null 2>&1; then
+            echo "The release v$VERSION exists. Keep it."
+            exit 0
+          fi
           gh release create "v$VERSION" --verify-tag --title "$VERSION" --notes-file "$RUNNER_TEMP/notes.md"
