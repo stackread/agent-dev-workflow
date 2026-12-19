@@ -3,10 +3,14 @@
 // The script decides, the coordinator executes (R4-Q1, R5-Q1, R5-Q2 of spec #1). The script
 // starts and archives nothing itself.
 //
-// Usage: node scripts/frontier.mjs <spec-n> [--fixture <file>] [--now <ISO time>] < sessions.json
+// Usage: node scripts/frontier.mjs <spec-n> [--root <dir>] [--fixture <file>] [--now <ISO time>] < sessions.json
+//
+// In a repository that uses the package, the script is .claude/workflow/scripts/frontier.mjs.
 //
 // Input:
 //   <spec-n>          The number of the spec issue.
+//   --root <dir>      The root of the repository with .claude/workflow/config.md. Default: the
+//                     result of "git rev-parse --show-toplevel" in the working directory.
 //   stdin             The states of the sessions as JSON, from the coordinator:
 //                     [{ "ticket": 10, "session_id": "session_…", "status": "working",
 //                        "last_push_at": "2026-12-19T10:00:00Z" }]
@@ -38,9 +42,9 @@
 // Exit codes: 0 done, 1 GitHub or git failed, 2 wrong usage.
 
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { readFileSync, realpathSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 export const STALE_PUSH_HOURS = 2;
 export const CHECK_IN_MINUTES = 60;
@@ -351,19 +355,45 @@ function readSessions(text) {
   return sessions;
 }
 
-export function main(argv, { env = process.env, stdin = '', root } = {}) {
+// The root of the repository: the directory --root, else the top level of the git repository of
+// the working directory. The location of the script is not the root: a repository that uses the
+// package has the script in .claude/workflow/scripts/ (finding #23).
+export function rootOf(rootArg, cwd) {
+  if (rootArg) return resolve(cwd, rootArg);
+  try {
+    return execFileSync('git', ['rev-parse', '--show-toplevel'], {
+      cwd,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim();
+  } catch {
+    throw new Error(`${cwd}: not in a git repository. Run the script in the repository or give --root <dir>`);
+  }
+}
+
+const USAGE = 'Usage: node scripts/frontier.mjs <spec-n> [--root <dir>] [--fixture <file>] [--now <ISO time>] < sessions.json\n';
+
+export function main(argv, { env = process.env, stdin = '', cwd = process.cwd() } = {}) {
   const args = [...argv];
   let fixture = null;
   let nowText = null;
+  let rootArg = null;
   const positional = [];
   while (args.length > 0) {
     const arg = args.shift();
     if (arg === '--fixture') fixture = args.shift();
     else if (arg === '--now') nowText = args.shift();
+    else if (arg === '--root') rootArg = args.shift();
     else positional.push(arg);
   }
-  if (positional.length !== 1 || !/^\d+$/.test(positional[0]) || fixture === undefined || nowText === undefined) {
-    return { code: 2, stderr: 'Usage: node scripts/frontier.mjs <spec-n> [--fixture <file>] [--now <ISO time>] < sessions.json\n' };
+  if (
+    positional.length !== 1 ||
+    !/^\d+$/.test(positional[0]) ||
+    fixture === undefined ||
+    nowText === undefined ||
+    rootArg === undefined
+  ) {
+    return { code: 2, stderr: USAGE };
   }
   const now = nowText ? new Date(nowText) : new Date();
   if (Number.isNaN(now.getTime())) return { code: 2, stderr: `--now: not a time: ${nowText}\n` };
@@ -371,7 +401,7 @@ export function main(argv, { env = process.env, stdin = '', root } = {}) {
     const sessions = readSessions(stdin);
     const world = fixture
       ? JSON.parse(readFileSync(fixture, 'utf8'))
-      : readWorld(root, Number(positional[0]), sessions);
+      : readWorld(rootOf(rootArg, cwd), Number(positional[0]), sessions);
     const result = decide(world, sessions, { environment: environmentOf(env), now });
     return { code: 0, stdout: `${JSON.stringify(result, null, 2)}\n` };
   } catch (error) {
@@ -379,10 +409,19 @@ export function main(argv, { env = process.env, stdin = '', root } = {}) {
   }
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+// Compare the real paths: a path through a symlink (for example /tmp on macOS) must also run main.
+function isEntryPoint() {
+  if (!process.argv[1]) return false;
+  try {
+    return realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return false;
+  }
+}
+
+if (isEntryPoint()) {
   const stdin = process.stdin.isTTY ? '' : readFileSync(0, 'utf8');
-  const result = main(process.argv.slice(2), { stdin, root });
+  const result = main(process.argv.slice(2), { stdin });
   if (result.stdout) process.stdout.write(result.stdout);
   if (result.stderr) process.stderr.write(result.stderr);
   process.exitCode = result.code;

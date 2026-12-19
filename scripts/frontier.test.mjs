@@ -1,8 +1,18 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import {
+  copyFileSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { describe, test } from 'node:test';
+import { after, before, describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import {
@@ -13,6 +23,7 @@ import {
   parseBlockers,
   parseSpec,
   prOf,
+  rootOf,
   slugOf,
   startPromptOf,
 } from './frontier.mjs';
@@ -310,6 +321,7 @@ describe('command line', () => {
     assert.equal(main([], {}).code, 2);
     assert.equal(main(['x'], {}).code, 2);
     assert.equal(main(['1', '--fixture'], {}).code, 2);
+    assert.equal(main(['1', '--root'], {}).code, 2);
     assert.equal(main(['1', '--fixture', fixture, '--now', 'never'], {}).code, 2);
     assert.equal(main(['1', '--fixture', fixture], { stdin: '{"a":1}' }).code, 1);
   });
@@ -324,5 +336,65 @@ describe('command line', () => {
     const output = JSON.parse(run.stdout);
     assert.equal(output.environment, 'desktop');
     assert.deepEqual(kinds(output), ['start #5', 'start #10']);
+  });
+});
+
+// Finding #23: the copy in .claude/workflow/scripts/ of a repository that uses the package.
+describe('copy in a repository that uses the package', () => {
+  let repo;
+  let copy;
+
+  before(() => {
+    repo = realpathSync(mkdtempSync(join(tmpdir(), 'frontier-copy-')));
+    spawnSync('git', ['init', '--quiet', repo]);
+    mkdirSync(join(repo, '.claude/workflow/scripts'), { recursive: true });
+    copy = join(repo, '.claude/workflow/scripts/frontier.mjs');
+    copyFileSync(join(here, 'frontier.mjs'), copy);
+    // A config without the line "- Owner/repo": readWorld stops before the network.
+    writeFileSync(join(repo, '.claude/workflow/config.md'), '# Config\n');
+  });
+
+  after(() => rmSync(repo, { recursive: true, force: true }));
+
+  function runCopy(script, args, cwd) {
+    return spawnSync(process.execPath, [script, ...args], { cwd, input: '[]', encoding: 'utf8' });
+  }
+
+  test('rootOf finds the top level of git from a subdirectory, and --root wins', () => {
+    assert.equal(rootOf(null, join(repo, '.claude/workflow/scripts')), repo);
+    assert.equal(rootOf('../..', join(repo, '.claude/workflow')), repo);
+  });
+
+  test('the copy reads the config of the repository root, not .claude/workflow/.claude/workflow/', () => {
+    const run = runCopy(copy, ['1'], join(repo, '.claude/workflow/scripts'));
+    assert.equal(run.status, 1);
+    assert.equal(run.stderr, 'frontier: .claude/workflow/config.md: no line "- Owner/repo"\n');
+  });
+
+  test('the copy reads the config of --root outside a git repository', () => {
+    const outside = mkdtempSync(join(tmpdir(), 'frontier-outside-'));
+    try {
+      const run = runCopy(copy, ['1', '--root', repo], outside);
+      assert.equal(run.stderr, 'frontier: .claude/workflow/config.md: no line "- Owner/repo"\n');
+      const lost = runCopy(copy, ['1'], outside);
+      assert.equal(lost.status, 1);
+      assert.match(lost.stderr, /not in a git repository/);
+    } finally {
+      rmSync(outside, { recursive: true, force: true });
+    }
+  });
+
+  test('the copy runs through a symlink path', () => {
+    const link = `${repo}-link`;
+    symlinkSync(repo, link);
+    try {
+      const script = join(link, '.claude/workflow/scripts/frontier.mjs');
+      const fixture = join(fixtures, 'spec-1.json');
+      const run = runCopy(script, ['1', '--fixture', fixture, '--now', '2026-12-19T15:00:00Z'], link);
+      assert.equal(run.status, 0, run.stderr);
+      assert.ok(JSON.parse(run.stdout).actions.length > 0);
+    } finally {
+      rmSync(link);
+    }
   });
 });
