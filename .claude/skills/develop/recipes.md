@@ -71,3 +71,19 @@ These recipes use `git`, not the REST API. They are here so that each step file 
 | Last push of a branch | `git fetch origin <branch>`, then `git log -1 --format=%cI origin/<branch>` |
 | Find the commits on `main` for a ticket | `git fetch origin main`, then `git log --oneline --since=<creation date of the spec> origin/main -- <paths of the ticket>` |
 | Delete a branch on GitHub | `git push origin --delete <branch>` |
+
+## Sweep
+
+The recipes of the skill [`sweep`](../sweep/SKILL.md). The labels are in the config, also the
+label `idea` of the placeholder specs. A list of more than 100 items needs `&page=2`, `&page=3`
+and so on, until a page is empty. Do not use `--paginate`: it can stop after the first page.
+
+| Recipe | Command |
+| --- | --- |
+| List the branches with their last commit | `git fetch --prune origin`, then `git for-each-ref --format='%(refname:lstrip=3) %(objectname) %(committerdate:iso-strict)' refs/remotes/origin` |
+| List the open PRs | `gh api 'repos/OWNER/REPO/pulls?state=open&per_page=100' --jq '.[] \| [.number, .head.ref, .base.ref] \| @tsv'` |
+| List the merged PRs | `gh api 'repos/OWNER/REPO/pulls?state=closed&per_page=100&page=<page>' --jq '.[] \| select(.merged_at) \| [.number, .head.ref, .head.sha, .merged_at] \| @tsv'` |
+| List the closed specs | `gh api 'repos/OWNER/REPO/issues?labels=spec&state=closed&per_page=100&page=<page>' --jq '.[] \| [.number, .closed_at, .title] \| @tsv'` |
+| List the open issues with a label | `gh api 'repos/OWNER/REPO/issues?labels=<label>&state=open&per_page=100' --jq '.[] \| select(.pull_request \| not) \| [.number, .created_at, (.labels \| map(.name) \| join(",")), .title] \| @tsv'`. Labels: `ready-for-agent`, `blocked`, `spec`, `idea`, `finding`. |
+| Find the session IDs of an issue | `gh api repos/OWNER/REPO/issues/<n>/comments --jq '.[].body' \| grep -o 'session_[A-Za-z0-9]*'` |
+| Date of the label blocked | `gh api 'repos/OWNER/REPO/issues/<n>/events?per_page=100' --jq '[.[] \| select(.event == "labeled" and .label.name == "blocked")] \| last \| .created_at'` |

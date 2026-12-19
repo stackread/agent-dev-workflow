@@ -24,6 +24,12 @@ phase, PATCH needs no action.
 - `develop/recipes.md` with all `gh api` commands, and `.claude/workflow/config.md` with the
   facts of the repository.
 - The check `workflow` of `scripts/check.sh`.
+- The skill `sweep`: a report of sessions of closed specs, merged branches, branches without a
+  PR, released tickets without a session, old `blocked` tickets, placeholder specs, specs without
+  tickets and old findings. It acts only after a yes of the developer for each section. Only the
+  developer starts it. `develop` step 1 shows its short report. Its commands are in
+  `develop/recipes.md`, section "Sweep".
+- The label `idea` for a placeholder spec in `.claude/workflow/config.md`.
 
 ### Changed
 
