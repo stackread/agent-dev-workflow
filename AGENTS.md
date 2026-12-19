@@ -11,7 +11,8 @@ Until the release 1.0.0, the package builds itself with a seed copy of the skill
 paths of that repository, for example `tools/check.sh`, `dev/design-standard.md` and
 `dev/language-standard.md`. The tickets of the first spec repair these paths.
 
-- Until the check command `scripts/check.sh` exists, run the checks that the ticket names.
+- The check command is `scripts/check.sh`. Where a skill names `tools/check.sh`, run
+  `scripts/check.sh`. The CI runs the same command on each pull request.
 - A path of `beancount-plugin` in a skill that does not exist here: read the file in
   `b0r1sp/beancount-plugin`, or skip the step and write the assumption into the PR.
 

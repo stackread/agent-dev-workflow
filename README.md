@@ -7,5 +7,7 @@ merge and release.
 State: bootstrap (version 0.1.0). The skills in `.claude/skills/` are a seed copy from
 `b0r1sp/beancount-plugin`. Version 1.0.0 is the first version for use in other repositories.
 
+Run `scripts/check.sh` before each commit.
+
 The working rules for agents are in [`AGENTS.md`](AGENTS.md). The changes are in
 [`CHANGELOG.md`](CHANGELOG.md). The licence is in [`LICENSE`](LICENSE).
