@@ -27,6 +27,7 @@ the package changes only this file (R2-Q2 of spec #1).
 | `ready-for-agent` | `fbca04` | A released ticket. |
 | `blocked` | `d93f0b` | A ticket that waits for the developer. |
 | `finding` | `c5def5` | A finding beside the main work. |
+| `idea` | `d4c5f9` | A placeholder spec: an idea without a grilling. |
 
 ## Standards
 
