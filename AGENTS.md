@@ -7,9 +7,8 @@ to each agent that works in this repository.
 ## State: bootstrap
 
 Until the release 1.0.0, the package builds itself with a seed copy of the skills in
-`.claude/skills/`. The seed comes from `b0r1sp/beancount-plugin` (commit 4e89738). It still names
-paths of that repository, for example `tools/check.sh`, `dev/design-standard.md` and
-`dev/language-standard.md`. The tickets of the first spec repair these paths.
+`.claude/skills/`. The seed comes from `b0r1sp/beancount-plugin` (commit 4e89738). Some files can
+still name paths of that repository. The tickets of the first spec repair these paths.
 
 - The facts of this repository are in `.claude/workflow/config.md`: owner/repo, check command,
   labels, standards, generated files. A skill reads a fact there.

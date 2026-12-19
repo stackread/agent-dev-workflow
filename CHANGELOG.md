@@ -24,6 +24,13 @@ phase, PATCH needs no action.
 - `develop/recipes.md` with all `gh api` commands, and `.claude/workflow/config.md` with the
   facts of the repository.
 - The check `workflow` of `scripts/check.sh`.
+- The skill `grilling`: one skill with the roots for K0, for a docs-only change and for a design,
+  with the source and the licence of the original by Matt Pocock. It replaces
+  `develop/grilling.md` and `feature-design/grilling.md`.
+- New keys in `.claude/workflow/config.md` for `feature-design` and `write-docs`: developer text
+  rules, pattern catalog, reference catalog, research folder, UI source, demo data, dev server,
+  screenshot tool, end-user docs folder, docs site navigation, entry for developers, changelog
+  fragments and their format, docs check.
 
 ### Changed
 
@@ -31,6 +38,9 @@ phase, PATCH needs no action.
   `b0r1sp/beancount-plugin`. A handed-over spec gets its ticket sessions from the fresh
   coordinator.
 - The description of `develop` has at most 1,024 characters. The seed exception for it is gone.
+- `feature-design` and `write-docs` read the paths of the standards, the catalogs, the UI, the
+  docs and the changelog from the config. When the config names no language standard, the
+  ASD-STE100 rules of `AGENTS.md` are the default.
 
 ## 0.1.0 - 2026-12-19
 
