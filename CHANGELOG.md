@@ -24,6 +24,10 @@ phase, PATCH needs no action.
 - `develop/recipes.md` with all `gh api` commands, and `.claude/workflow/config.md` with the
   facts of the repository.
 - The check `workflow` of `scripts/check.sh`.
+- The skill `review`: in the mode "diff", one sub-agent checks the spec and one checks the
+  standards. In the mode "lost changes", one sub-agent compares a merge commit with both parents.
+  Each finding has an axis, `file:line`, a rule and "must" or "should". A "must" finding blocks
+  the merge.
 
 ### Changed
 
@@ -31,6 +35,8 @@ phase, PATCH needs no action.
   `b0r1sp/beancount-plugin`. A handed-over spec gets its ticket sessions from the fresh
   coordinator.
 - The description of `develop` has at most 1,024 characters. The seed exception for it is gone.
+- `develop` step 9 and the guard of step 14 start the skill `review`. `afk.md` and
+  `coordinate.md` do not repeat its instruction.
 
 ## 0.1.0 - 2026-12-19
 

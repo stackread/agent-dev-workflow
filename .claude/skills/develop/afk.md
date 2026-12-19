@@ -114,25 +114,9 @@ file of the config.
 
 ## Automated review
 
-Send a sub-agent with a fresh context (step 9). Give it these inputs:
-
-- the ticket and the spec, if there is one (number and text),
-- the diff: `git diff origin/<base>...HEAD`. The base is the spec branch, or `main` in the fast
-  lane and in a finding fix,
-- the paths of the standards of the config, the modules of the ticket, `AGENTS.md` and
-  `.claude/skills/write-docs/review.md`,
-- this instruction:
-
-> Review this diff on three axes. Spec: does the diff do each acceptance criterion of the ticket,
-> and nothing that "Out of scope" excludes? Standards: does the diff break a rule of the standards
-> or of AGENTS.md? Docs: go through each item of .claude/skills/write-docs/review.md for each
-> changed document and for each document that the change makes wrong. For each finding, give the
-> file and line, the axis, the rule identifier if there is one, what is wrong and the repair.
-> Report only findings that you can show in the diff.
-
-Repair each finding for an acceptance criterion and for a "must" or "do not" rule. Run the loop of
-the checks again. Write the other findings into the PR, section "Review findings", with "repaired"
-or the reason why not.
+Start the skill [`review`](../review/SKILL.md) in the mode "diff" (step 9). Give it the ticket,
+the spec, and the base: the spec branch, or `main` in the fast lane and in a finding fix. Act on
+its findings as the skill says. A "must" finding blocks the merge (step 10).
 
 ## Merge the ticket (step 10)
 
@@ -143,9 +127,8 @@ or the reason why not.
 3. Write the body with [`templates/pr.md`](templates/pr.md). The body starts with
    `Closes #<ticket>`.
 4. Open the PR to the spec branch, not as a draft (recipe "Open a PR", base: the spec branch).
-5. Merge only when both conditions are true: the check command passes, and no finding for an
-   acceptance criterion or for a "must" or "do not" rule is open. Otherwise follow the stop rules
-   above.
+5. Merge only when both conditions are true: the check command passes, and no "must" finding of
+   the skill `review` is open. Otherwise follow the stop rules above.
 6. Squash-merge (recipe "Squash-merge a PR"). If GitHub reports a conflict, do item 1 again and
    push. Then merge again.
 7. Close the ticket (recipe "Close an issue"). GitHub closes an issue on a merge only into the

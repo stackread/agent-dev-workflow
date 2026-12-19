@@ -223,10 +223,8 @@ is the approval.
 2. **Guard.** Run `git fetch origin main`. If `origin/main` is not the commit of item 4 of step 12:
    1. Merge `origin/main` into the spec branch again.
    2. Run the check command again.
-   3. Send a sub-agent with a fresh context. Give it the merge commit and this instruction:
-      "Compare this merge commit with both parents. List each change of the first parent and of
-      the second parent that the merge result does not contain. Report only lost changes that you
-      can show in the diff." Repair each lost change.
+   3. Start the skill [`review`](../review/SKILL.md) in the mode "lost changes" with the merge
+      commit. Repair each lost change. Run the check command again.
    4. Push. A merge without a conflict keeps the approval. After a conflict that you resolved by
       hand, show the developer the resolution and ask for the approval again.
 3. Check the PR (recipe "Read the merge state of a PR") and its CI (recipe "Read the CI checks of

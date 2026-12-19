@@ -115,10 +115,10 @@ names and each document that the change makes wrong. Add an entry to the changel
 
 ### 9. Review automatically
 
-Send a sub-agent with a fresh context ([`afk.md`](afk.md#automated-review)). Repair each review
-finding for an acceptance criterion or a "must" or "do not" rule.
+Start the skill [`review`](../review/SKILL.md) in the mode "diff"
+([`afk.md`](afk.md#automated-review)). Repair each "must" finding.
 
-**Gate:** no open review finding for an acceptance criterion or a "must" or "do not" rule.
+**Gate:** no open "must" finding. The PR lists each review finding under "Review findings".
 
 ### 10. Merge the ticket
 
@@ -164,7 +164,8 @@ branch with steps 7 to 9 ([`coordinate.md`](coordinate.md#review-step-13)).
 The details are in [`coordinate.md`](coordinate.md#merge-to-main-step-14).
 
 1. Guard: when `main` moved since step 12, merge `origin/main` again. Run the check command
-   again. A sub-agent reviews the merge commit against both parents for lost changes.
+   again. The skill [`review`](../review/SKILL.md) in the mode "lost changes" checks the merge
+   commit.
 2. Merge the spec PR with a merge commit.
 3. Delete the `proto/*` branch of the spec.
 4. Broadcast: comment "landed" on each other open spec with a spec branch. Tell its coordinator.
@@ -230,7 +231,7 @@ After the approval of the developer in the session, squash-merge the PR and clos
 | Spec | A GitHub issue with the label `spec`: the goal, the decisions and the tickets of one request. |
 | Ticket | An issue with the label `ticket`: one vertical slice that fits into one session. |
 | Finding | An issue with the label `finding`: a problem beside the main work. |
-| Review finding | A result of the automated review (step 9) or of the developer (step 13). It is not an issue. |
+| Review finding | A result of the skill `review` (steps 9 and 14) or of the developer (step 13). It is not an issue. |
 | Release | The developer approves the tickets. The agent then adds the label `ready-for-agent`. A version of the product is a "version release" (skill `release`, ticket #6). |
 | Spec branch | `spec/<spec-n>-<slug>`. Each ticket of the spec merges into it. It goes to `main` only after the approval. |
 | Coordinator | The session of phase A. In phase B it starts the ticket sessions, archives them and opens the spec PR. |
@@ -280,7 +281,7 @@ commands only in `recipes.md`, the sections of the templates, the config. These 
 - They leave the ticket sessions open after the merge. The coordinator archives each one.
 - They write a ticket that changes only one layer ("all models", then "all views").
 - They report "all checks pass" without the output of the check command.
-- They review their own code instead of a sub-agent with a fresh context.
+- They review their own code instead of starting the skill `review`.
 - They copy the prototype into `main`.
 - They fix a finding that is not critical in the current work, or start a finding fix on their
   own.
