@@ -16,6 +16,8 @@ message, with the rules of `AGENTS.md`. Write each issue in English.
 Read these facts in [`.claude/workflow/config.md`](../../workflow/config.md):
 
 - "Owner/repo": the source repository. The spec, its tickets, PRs and `finding` issues are there.
+  The developer can name a different source repository: `<owner>/<repo>#<spec-n>`. Then use that
+  value for `OWNER/REPO` in the recipes of steps 1 and 2.
 - "Package repository": the repository of the package. The workflow gaps go there.
 
 Each command of the REST API is in [`recipes.md`](../develop/recipes.md) of `develop`. For a recipe in the
@@ -31,7 +33,7 @@ only. It does not change a file, an issue or a PR there.
 | Item | One problem from the sources of step 2, or one gap from the list of the developer. |
 | Workflow gap | An item whose cause is in the package: a step, a gate, a template, a recipe, a check or a script of `agent-dev-workflow`. |
 | Repository gap | An item whose cause is in the source repository: its code, its config, its standards, its tests, or one ticket. |
-| Evidence | The link to the issue, the PR or the comment that shows the item, and a quote of at most 3 lines. |
+| Evidence | The link to the issue, the PR or the comment that shows the item, and a quote of at most 3 lines. A quote has no personal data, no real user data and no session ID. |
 
 ## 1. Input
 
@@ -41,8 +43,14 @@ Get one of these inputs from the developer's message:
   merged or closed.
 - A list of gaps. Each gap is one item. Ask for the spec of each gap, or write "none".
 
-If the message has no input, ask for it. If the spec is not finished, tell the developer and ask
-whether to continue.
+If the message has no input, ask for it.
+
+For a spec, find its state:
+
+1. Read the spec (recipe "Read an issue"). The section "Tickets" names the spec branch.
+2. Find the spec PR (recipe "List the PRs of a branch", with the spec branch). The spec is
+   finished when the spec PR has a date in `merged_at`, or when the spec is closed.
+3. If the spec is not finished, tell the developer and ask whether to continue.
 
 **Gate:** you have a spec number or a list of gaps. For a spec, you know its state.
 
@@ -51,17 +59,22 @@ whether to continue.
 Skip this step for a list of gaps. For a spec, read these sources with the recipes:
 
 1. The spec and its comments (recipes "Read an issue", "Read the comments of an issue").
-2. Each ticket of the spec and its comments (recipe "List the tickets of a spec"). A comment of
-   a stopped ticket session holds a question and the options (`afk.md`, "Open questions").
+2. Each ticket of the spec (recipe "List the tickets of a spec"). Read the comments of each
+   ticket (recipe "Read the comments of an issue"). A comment of a stopped ticket session holds a
+   question and the options (`afk.md`, "Open questions").
 3. Each PR into the spec branch (recipe "List the PRs into a branch"). Read the body (recipe
    "Read the body of a PR"). Take the sections "Assumptions", "Review findings", "Findings" and
    "Open problems".
-4. The spec PR: its body, its review comments and its comments (recipes "List the PRs of a
-   branch", "Read the body of a PR", "Read the review comments of a PR").
-5. The `finding` issues that name the spec in "Found in" (recipe "Search the issues", terms
-   `label:finding "#<spec-n>"`).
-6. The comments of the coordinator on the spec: tickets that were blocked, restarted or handed
-   over.
+4. The spec PR: its body, its review comments and its comments (recipes "Read the body of a PR",
+   "Read the review comments of a PR", and "Read the comments of an issue" with the PR number).
+5. The `finding` issues of the spec (recipe "Search the issues", terms
+   `label:finding "#<spec-n>"`). The search also finds an issue that names the spec only in its
+   text. Keep only an issue whose section "Found in" names the spec or one of its tickets.
+6. The comments of the coordinator on the spec and on the tickets: tickets that were blocked,
+   restarted or handed over.
+7. The release PR of the version with the spec, if the developer names it. Take its body.
+8. The stops and the questions of the sessions that the developer tells you. A session
+   transcript is not on GitHub.
 
 Write each item into a list with its evidence. Skip an entry "none". Join items with the same
 cause into one item.
@@ -71,8 +84,10 @@ cause into one item.
 ## 3. Sort
 
 For each item, ask: would the same problem come back in a different repository that uses the
-package? Use these rules:
+package? Use these rules in this order. The first rule that applies sets the sort.
 
+- **No gap:** the item is solved, and its cause cannot come back: the spec fixed it, or a rule of
+  the package already covers it. Name the fix or the rule. List it, but do not file it.
 - **Workflow gap:** the item names a step, a gate, a template, a recipe, a check or a script of
   the package. Or the package text was wrong, missing or not clear, and an agent made a
   reasonable mistake with it. Or a rule of the package needed a fact that the config does not
@@ -80,11 +95,11 @@ package? Use these rules:
 - **Repository gap:** the item is about the code, the tests, the standards or the config of the
   source repository, or about one ticket only. It stays there as a `finding` issue. If it has no
   issue, list it for the developer. Do not create it in this skill.
-- **No gap:** the item is solved in the spec, and its cause cannot come back. List it, but do not
-  file it.
 
 Then search the open issues of the package repository for each workflow gap (recipe "Search for
-duplicates", with the value "Package repository"). Note each match.
+duplicates", with the value "Package repository"). Use 2 or 3 specific terms: the name of the
+skill, file or step, and a word of the problem. Read the body of each result. A match is an open
+`finding`, `ticket` or `spec` issue that covers the same cause. Note each match.
 
 Show the developer a table: number, item, sort, reason in one line, evidence, match in the
 package repository.
@@ -100,7 +115,8 @@ workflow gap in it. File nothing without a yes.
 For each workflow gap with a yes:
 
 1. On a match in the package repository, write a comment on that issue: the source repository,
-   the spec, the evidence (recipe "Write a comment").
+   the spec, the evidence (recipe "Write a comment"). This applies also to a match with an open
+   ticket or spec.
 2. Otherwise write the body with [`templates/gap.md`](templates/gap.md). Create the issue with
    the label `finding` in the package repository (recipe "Create an issue").
 
