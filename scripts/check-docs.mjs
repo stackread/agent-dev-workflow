@@ -12,16 +12,6 @@ import { fileURLToPath } from 'node:url';
 
 export const MAX_DESCRIPTION = 1024;
 
-// Paths of b0r1sp/beancount-plugin in the seed copy of the skills. A missing link target under
-// one of these folders, in a file under SEED_FOLDER, is a warning, not a failure, until ticket
-// #11 (release 1.0.0) removes the last of them. Paths are relative to the root of the repository.
-export const SEED_FOLDER = '.claude/skills/';
-export const SEED_PREFIXES = ['changelog.d/', 'dev/', 'docs/', 'plugin/', 'tests/', 'tools/'];
-
-// Skills of the seed whose "description" is longer than the limit. The length is a warning, not
-// a failure, until the named ticket rewrites the description. Ticket #3 removed the last entry.
-export const SEED_LONG_DESCRIPTIONS = {};
-
 // Skills that only the developer invokes (R3-Q3 of spec #1). When the folder exists, its SKILL.md
 // must have "disable-model-invocation: true".
 export const DEVELOPER_ONLY_SKILLS = ['release', 'sweep', 'retro'];
@@ -113,7 +103,7 @@ export function parseFrontmatter(text) {
 
 // Check 1: each .claude/skills/<folder>/SKILL.md has "name" equal to the folder name and a
 // "description" of at most 1,024 characters.
-export function checkSkills(root, seedLongDescriptions = SEED_LONG_DESCRIPTIONS) {
+export function checkSkills(root) {
   const errors = [];
   const warnings = [];
   const skillsDir = join(root, '.claude', 'skills');
@@ -140,12 +130,9 @@ export function checkSkills(root, seedLongDescriptions = SEED_LONG_DESCRIPTIONS)
     }
     if (!data.description) errors.push(`${name}: no "description"`);
     else if (data.description.length > MAX_DESCRIPTION) {
-      const message = `${name}: "description" has ${data.description.length} characters, the limit is ${MAX_DESCRIPTION}`;
-      const ticket = Object.hasOwn(seedLongDescriptions, entry.name)
-        ? seedLongDescriptions[entry.name]
-        : null;
-      if (ticket) warnings.push(`${message} (seed, until ${ticket})`);
-      else errors.push(message);
+      errors.push(
+        `${name}: "description" has ${data.description.length} characters, the limit is ${MAX_DESCRIPTION}`,
+      );
     }
   }
   return { errors, warnings };
@@ -196,7 +183,7 @@ export function findLinks(text) {
 }
 
 // Check 2: each relative link in a Markdown file resolves to a file or a folder.
-export function checkLinks(root, seedPrefixes = SEED_PREFIXES) {
+export function checkLinks(root) {
   const errors = [];
   const warnings = [];
   for (const file of walk(root, root, [])) {
@@ -212,14 +199,7 @@ export function checkLinks(root, seedPrefixes = SEED_PREFIXES) {
         ? join(root, decoded)
         : resolve(dirname(file), decoded);
       if (existsSync(resolved)) continue;
-      const fromRoot = rel(root, resolved);
-      const message = `${name}:${line}: link target "${target}" does not exist`;
-      const inSeed = name.startsWith(SEED_FOLDER);
-      if (inSeed && seedPrefixes.some((prefix) => fromRoot.startsWith(prefix))) {
-        warnings.push(`${message} (seed path of beancount-plugin, until ticket #11)`);
-      } else {
-        errors.push(message);
-      }
+      errors.push(`${name}:${line}: link target "${target}" does not exist`);
     }
   }
   return { errors, warnings };

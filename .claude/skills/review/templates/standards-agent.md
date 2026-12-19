@@ -29,8 +29,7 @@ Do these checks:
    each break as a "must" finding.
 2. For each changed document, and for each document that the change makes wrong: go through each
    item of `write-docs/review.md`. Items 1 to 8 give "must" findings. Items 9 to 14 give "should"
-   findings. A link to a path of `b0r1sp/beancount-plugin` that the check command reports as a
-   seed warning is not a finding.
+   findings.
 3. For each changed line: check each other rule ("prefer", "write", "use"). Report each break as
    a "should" finding.
 
