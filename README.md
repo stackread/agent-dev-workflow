@@ -50,16 +50,17 @@ The script writes these files:
 The script never writes `.claude/workflow/config.md`. It removes a file of the old copy that the
 new version does not have, unless the repository changed the file. It names each copied file
 that the repository changed, and each file of the repository that the copy replaces. It
-overwrites both. When the `update.sh` of the tag differs from the
-running script, the running script starts the `update.sh` of the tag.
+overwrites both. When the `update.sh` of the tag differs from the running script, the running
+script starts the `update.sh` of the tag.
 
 ## Copy check
 
 `node .claude/workflow/scripts/check.mjs` fails when a copied file is missing or differs from its
 checksum in `.claude/workflow/checksums`. It names each such file. It also fails when the file
-`checksums` is missing or has no entries. It does not find a new file in a copied folder. A repository changes only
-`.claude/workflow/config.md`. Give a gap of the package to the package, not to the copy. Run
-`update.sh` again to restore the copy.
+`checksums` is missing or has no entries. It does not find a new file in a copied folder.
+
+A repository changes only `.claude/workflow/config.md`. Give a gap of the package to the package,
+not to the copy. Run `update.sh` again to restore the copy.
 
 ## Hook for resume
 
@@ -95,3 +96,29 @@ needs `gh` for the facts of GitHub.
 ```
 
 This repository has no hook before version 1.0.0. Run `bash scripts/session-facts.sh` by hand.
+
+## Make a release
+
+Only the developer starts a version release. The skill
+[`release`](.claude/skills/release/SKILL.md) has the steps.
+
+1. Type `/release` or `/release 1.2.0` in a session. The model does not start the skill by itself.
+2. Confirm the version that the agent proposes.
+3. Read the release PR from `release/<version>` and approve it in the session.
+4. The agent merges the PR. The workflow
+   [`.github/workflows/release.yml`](.github/workflows/release.yml) creates the tag
+   `v<version>` and the GitHub release. The agent gives you the URL.
+
+The release command and the tag workflow are in the section "Release" of
+[`.claude/workflow/config.md`](.claude/workflow/config.md).
+
+## Scripts
+
+| Script | Use |
+| --- | --- |
+| `scripts/check.sh` | The check command. The CI runs it on each pull request. |
+| `scripts/release.mjs` | The release command of the skill `release`. It prepares a version release in the working tree. |
+| `scripts/frontier.mjs` | Step 11 of `develop`: decides the next actions of the coordinator for a spec. The header of the script describes the input and the output. |
+| `scripts/update.sh` | Install and update of the package in a repository that uses it ([Install and update](#install-and-update)). |
+| `scripts/check.mjs` | The copy check of a repository that uses the package ([Copy check](#copy-check)). |
+| `scripts/session-facts.sh` | The facts of a session after a resume or a compaction ([Hook for resume](#hook-for-resume)). |

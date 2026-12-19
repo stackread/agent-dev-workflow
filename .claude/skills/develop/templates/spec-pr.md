@@ -26,7 +26,7 @@ Closes #<spec>
 
 ## Review findings
 
-- #<ticket>: <axis, file:line, rule> — <repaired | reason>
+- #<ticket>: <must|should>, <axis>, <file>:<line>, <rule> — <repaired | #<finding issue> | reason>
 
 ## Findings
 

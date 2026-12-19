@@ -26,7 +26,7 @@ Base: `spec/<spec-n>-<slug>`, or `main` for a fast-lane or finding PR. Part of s
 
 ## Review findings
 
-- <axis, file:line, rule> — <repaired | reason>
+- <must|should>, <axis>, <file>:<line>, <rule> — <repaired | #<finding issue> | reason>
 
 ## Findings
 

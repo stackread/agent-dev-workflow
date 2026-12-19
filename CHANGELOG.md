@@ -32,6 +32,39 @@ phase, PATCH needs no action.
 - `scripts/session-facts.sh`: the facts of a session after a resume or a compaction, for the
   `SessionStart` hook with the matcher `resume|compact`.
 - `develop`: the section "Resume" maps each fact of `session-facts.sh` to an action.
+- The skill `grilling`: one skill with the roots for K0, for a docs-only change and for a design,
+  with the source and the licence of the original by Matt Pocock. It replaces
+  `develop/grilling.md` and `feature-design/grilling.md`.
+- `write-docs/developer-text.md`: the ASD-STE100 rules, the default when the config names no
+  language standard.
+- New keys in `.claude/workflow/config.md` for `feature-design` and `write-docs`: pattern
+  catalog, reference catalog, research folder, UI source, demo data, dev server, screenshot tool,
+  end-user docs folder, docs site navigation, entry for developers, changelog fragments and their
+  format, docs check.
+- `scripts/frontier.mjs`: decides the next actions of step 11 for a spec (`start`, `archive`,
+  `archive_by_hand`, `ask_developer`, `open_spec_pr`, `wait`). The coordinator gives it the
+  states of the sessions as JSON and executes the actions.
+- The skill `sweep`: a report of the sessions, branches and issues that the workflow leaves
+  behind, in seven sections. It acts only after a yes of the developer for each section. Only the
+  developer starts it. `develop` step 1 shows its short report. Its commands are in
+  `develop/recipes.md`, section "Sweep".
+- The label `idea` for a placeholder spec in `.claude/workflow/config.md`.
+- The skill `retro`. It collects the gaps of a finished spec. It sorts each gap into a gap of the
+  workflow or a gap of the repository. After a yes of the developer, it files each workflow gap
+  as a `finding` issue in the package repository. Only the developer invokes it.
+- `.claude/workflow/config.md`: the key "Package repository". `develop/recipes.md`: the recipes
+  "Read the body of a PR", "List the PRs into a branch" and "List the PRs of a branch".
+- `scripts/check.sh`: the skills `release`, `sweep` and `retro` must have
+  `disable-model-invocation: true`, and the config must have the line "Package repository".
+- The skill `release` for a version release. Only the developer starts it.
+- The tag workflow `.github/workflows/release.yml`: it creates the tag `v<version>` and the
+  GitHub release on the merge of a branch `release/<version>`.
+- The release command `scripts/release.mjs`, the section "Release" of the config, and the
+  recipes of the section "Releases" in `develop/recipes.md`.
+- The skill `review`: in the mode "diff", one sub-agent checks the spec and one checks the
+  standards. In the mode "lost changes", one sub-agent compares a merge commit with both parents.
+  Each finding has an axis, `file:line`, a rule and "must" or "should". A "must" finding blocks
+  the merge.
 
 ### Changed
 
@@ -39,6 +72,14 @@ phase, PATCH needs no action.
   `b0r1sp/beancount-plugin`. A handed-over spec gets its ticket sessions from the fresh
   coordinator.
 - The description of `develop` has at most 1,024 characters. The seed exception for it is gone.
+- `develop` step 9 and the guard of step 14 start the skill `review`. `afk.md` and
+  `coordinate.md` do not repeat its instruction. `write-docs/review.md` is the docs list of the
+  standards sub-agent of `review`.
+- `feature-design` and `write-docs` read the paths of the standards, the catalogs, the UI, the
+  docs and the changelog from the config. When the config names no language standard, the
+  ASD-STE100 rules of `write-docs/developer-text.md` are the default.
+- `develop/coordinate.md` step 11 runs `scripts/frontier.mjs` and executes its actions, instead
+  of the checks by hand.
 
 ## 0.1.0 - 2026-12-19
 
