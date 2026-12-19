@@ -28,7 +28,7 @@ Settle these roots in this order of dependency:
 2. **Behaviour before and after.** The inputs, the outputs, the messages that stay the same.
 3. **Affected modules** and the base in the code: reuse, adapt or build new.
 4. **Proof.** The tests that show the change: new tests, changed tests, acceptance tests.
-5. **Risks.** Book data, compatibility of existing books, performance, security.
+5. **Risks.** Data of the users, compatibility of existing data, performance, security.
 6. **Slices.** Where the change can be cut into tickets that each give a result (step 4).
 
 ### Roots of the tree for a docs-only change

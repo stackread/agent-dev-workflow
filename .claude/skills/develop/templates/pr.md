@@ -1,6 +1,7 @@
 Closes #<ticket>
 
-Base: `spec/<spec-n>-<slug>`. Part of spec #<spec>.
+Base: `spec/<spec-n>-<slug>`, or `main` for a fast-lane or finding PR. Part of spec #<spec>, or
+"fast lane", or "finding fix".
 
 ## Summary
 
@@ -12,7 +13,7 @@ Base: `spec/<spec-n>-<slug>`. Part of spec #<spec>.
 
 ## Checks
 
-- `tools/check.sh`: <pass | fail>, <number of tests>, <findings of the checker>
+- <check command of the config>: <pass | fail>, <number of tests>, <findings of the checker>
 - Checked path: <what you ran, with which data, and what you saw>
 
 ## Docs
@@ -26,6 +27,10 @@ Base: `spec/<spec-n>-<slug>`. Part of spec #<spec>.
 ## Review findings
 
 - <axis, file:line, rule> — <repaired | reason>
+
+## Findings
+
+- #<finding issue> <title> | "none"
 
 ## Open problems
 

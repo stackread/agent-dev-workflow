@@ -188,5 +188,5 @@ it. The method is in [`feature-design/research.md`](../feature-design/research.m
 
 - Each changed text follows the rules of its kind in this file.
 - Each new file is in the structure of the repository.
-- Each relative link resolves (`tools/check.sh`).
+- Each relative link resolves (the check command of `.claude/workflow/config.md`).
 - No text has personal data or real book data.

@@ -8,6 +8,12 @@
 #   3. scripts: "bash -n" for each scripts/*.sh, and "node --test 'scripts/*.test.mjs'" when a
 #               *.test.mjs exists.
 #   4. version: VERSION holds X.Y.Z, and CHANGELOG.md has a section for it.
+#   5. workflow: the core part of .claude/skills/develop/SKILL.md (before the marker
+#               "<!-- end of core") has at most 20,000 characters (5,000 tokens) and holds the
+#               steps 1 to 14 and F1 to F4, each with "**Gate:**". Only develop/recipes.md has
+#               "gh api" commands. .claude/workflow/config.md has its sections. The templates
+#               have "Findings", "Touches" and "Workflow version". AGENTS.md names the branch
+#               finding/<n>-<slug> and the config.
 #
 # Usage: scripts/check.sh
 # It prints one line "-- <check>: pass|FAIL" for each check and exits 1 when one check fails.
@@ -44,7 +50,7 @@ else
   failed=1
 fi
 
-if ! node "$root/scripts/check-docs.mjs" --root "$root" version; then
+if ! node "$root/scripts/check-docs.mjs" --root "$root" version workflow; then
   failed=1
 fi
 
