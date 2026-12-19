@@ -24,6 +24,9 @@ phase, PATCH needs no action.
 - `develop/recipes.md` with all `gh api` commands, and `.claude/workflow/config.md` with the
   facts of the repository.
 - The check `workflow` of `scripts/check.sh`.
+- `scripts/frontier.mjs`: decides the next actions of step 11 for a spec (`start`, `archive`,
+  `archive_by_hand`, `ask_developer`, `open_spec_pr`, `wait`). The coordinator gives it the
+  states of the sessions as JSON and executes the actions.
 - The skill `sweep`: a report of the sessions, branches and issues that the workflow leaves
   behind, in seven sections. It acts only after a yes of the developer for each section. Only the
   developer starts it. `develop` step 1 shows its short report. Its commands are in
@@ -55,6 +58,8 @@ phase, PATCH needs no action.
 - `develop` step 9 and the guard of step 14 start the skill `review`. `afk.md` and
   `coordinate.md` do not repeat its instruction. `write-docs/review.md` is the docs list of the
   standards sub-agent of `review`.
+- `develop/coordinate.md` step 11 runs `scripts/frontier.mjs` and executes its actions, instead
+  of the checks by hand.
 
 ## 0.1.0 - 2026-12-19
 
