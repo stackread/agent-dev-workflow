@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-// Checks 1 (skills), 2 (links) and 4 (version) of scripts/check.sh. The header of check.sh
-// describes them. This script uses no npm dependency.
+// Checks 1 (skills), 2 (links), 4 (version) and 5 (workflow) of scripts/check.sh. The header of
+// check.sh describes them. This script uses no npm dependency.
 //
-// Usage: node scripts/check-docs.mjs [--root <dir>] [skills] [links] [version]
+// Usage: node scripts/check-docs.mjs [--root <dir>] [skills] [links] [version] [workflow]
 // Without a check name, it runs all checks. For each check, it prints the problems and one line
 // "-- <check>: pass|FAIL". It exits 1 when one check fails.
 
@@ -19,8 +19,43 @@ export const SEED_FOLDER = '.claude/skills/';
 export const SEED_PREFIXES = ['changelog.d/', 'dev/', 'docs/', 'plugin/', 'tests/', 'tools/'];
 
 // Skills of the seed whose "description" is longer than the limit. The length is a warning, not
-// a failure, until the named ticket rewrites the description.
-export const SEED_LONG_DESCRIPTIONS = { develop: 'ticket #3' };
+// a failure, until the named ticket rewrites the description. Ticket #3 removed the last entry.
+export const SEED_LONG_DESCRIPTIONS = {};
+
+// Check 5 (workflow): the core part of develop/SKILL.md ends at this marker. Claude Code attaches
+// only the first 5,000 tokens of a skill again after a compaction. The check counts 4 characters
+// for each token.
+export const CORE_MARKER = '<!-- end of core';
+export const MAX_CORE_CHARACTERS = 5000 * 4;
+export const CORE_STEPS = [
+  ...Array.from({ length: 14 }, (_, k) => String(k + 1)),
+  'F1',
+  'F2',
+  'F3',
+  'F4',
+];
+// The only file of the skills with "gh api" commands.
+export const RECIPES_FILE = '.claude/skills/develop/recipes.md';
+export const CONFIG_FILE = '.claude/workflow/config.md';
+export const CONFIG_SECTIONS = [
+  'Repository',
+  'Check command',
+  'Labels',
+  'Standards',
+  'Surfaces of the end user',
+  'Generated files',
+  'Docs',
+];
+// Files of develop and the text that each must hold.
+export const REQUIRED_TEXT = [
+  ['.claude/skills/develop/templates/pr.md', '## Findings'],
+  ['.claude/skills/develop/templates/spec-pr.md', '## Findings'],
+  ['.claude/skills/develop/templates/spec.md', '## Touches'],
+  ['.claude/skills/develop/templates/spec.md', 'Workflow version:'],
+  ['.claude/skills/develop/templates/finding.md', '## Proposed fix'],
+  ['AGENTS.md', '`finding/<n>-<slug>`'],
+  ['AGENTS.md', '.claude/workflow/config.md'],
+];
 
 const SKIP_DIRS = new Set(['.git', 'node_modules']);
 
@@ -205,7 +240,103 @@ export function checkVersion(root) {
   return { errors, warnings: [] };
 }
 
-export const CHECKS = { skills: checkSkills, links: checkLinks, version: checkVersion };
+// Returns the core part of a SKILL.md: the text before the core marker, or null without a marker.
+export function corePart(text) {
+  const index = text.indexOf(CORE_MARKER);
+  return index === -1 ? null : text.slice(0, index);
+}
+
+// Returns the steps of a core part that have no heading "### <step>." or no "**Gate:**" before
+// the next heading of level 2 or 3.
+export function stepsWithoutGate(core, steps = CORE_STEPS) {
+  const missing = [];
+  const lines = core.replace(/\r\n/g, '\n').split('\n');
+  for (const step of steps) {
+    const start = lines.findIndex((line) => line.startsWith(`### ${step}. `));
+    if (start === -1) {
+      missing.push(`${step} (no heading "### ${step}.")`);
+      continue;
+    }
+    let end = lines.findIndex((line, k) => k > start && /^#{2,3} /.test(line));
+    if (end === -1) end = lines.length;
+    if (!lines.slice(start, end).some((line) => line.startsWith('**Gate:**'))) {
+      missing.push(`${step} (no "**Gate:**")`);
+    }
+  }
+  return missing;
+}
+
+// Check 5: the rules of the workflow that a check can test. The core part of develop/SKILL.md
+// holds all steps with their gates in 5,000 tokens. Only recipes.md has "gh api" commands. The
+// config and the templates have their sections. AGENTS.md names the finding branch and the config.
+export function checkWorkflow(root) {
+  const errors = [];
+  const skillFile = join(root, '.claude', 'skills', 'develop', 'SKILL.md');
+  if (!existsSync(skillFile)) {
+    errors.push('.claude/skills/develop/SKILL.md: missing');
+  } else {
+    const core = corePart(readFileSync(skillFile, 'utf8'));
+    if (core === null) {
+      errors.push(`.claude/skills/develop/SKILL.md: no core marker "${CORE_MARKER}"`);
+    } else {
+      if (core.length > MAX_CORE_CHARACTERS) {
+        errors.push(
+          `.claude/skills/develop/SKILL.md: the core part has ${core.length} characters, the limit is ${MAX_CORE_CHARACTERS} (5,000 tokens)`,
+        );
+      }
+      for (const step of stepsWithoutGate(core)) {
+        errors.push(`.claude/skills/develop/SKILL.md: core part, step ${step}`);
+      }
+    }
+  }
+
+  const skillsDir = join(root, '.claude', 'skills');
+  if (existsSync(skillsDir)) {
+    for (const file of walk(skillsDir, root, [])) {
+      const name = rel(root, file);
+      if (name === RECIPES_FILE) continue;
+      readFileSync(file, 'utf8')
+        .split('\n')
+        .forEach((line, index) => {
+          if (/\bgh api\b/.test(line)) {
+            errors.push(`${name}:${index + 1}: "gh api" outside ${RECIPES_FILE}`);
+          }
+        });
+    }
+  }
+
+  const configFile = join(root, CONFIG_FILE);
+  if (!existsSync(configFile)) {
+    errors.push(`${CONFIG_FILE}: missing`);
+  } else {
+    const config = readFileSync(configFile, 'utf8');
+    for (const section of CONFIG_SECTIONS) {
+      if (!new RegExp(`^## ${section}\\s*$`, 'm').test(config)) {
+        errors.push(`${CONFIG_FILE}: no section "## ${section}"`);
+      }
+    }
+    if (!/^- Owner\/repo: `[^`/]+\/[^`/]+`/m.test(config)) {
+      errors.push(`${CONFIG_FILE}: no line "- Owner/repo: \`<owner>/<repo>\`"`);
+    }
+    if (!/^- Check command: `[^`]+`/m.test(config)) {
+      errors.push(`${CONFIG_FILE}: no line "- Check command: \`<command>\`"`);
+    }
+  }
+
+  for (const [path, text] of REQUIRED_TEXT) {
+    const file = join(root, path);
+    if (!existsSync(file)) errors.push(`${path}: missing`);
+    else if (!readFileSync(file, 'utf8').includes(text)) errors.push(`${path}: no "${text}"`);
+  }
+  return { errors, warnings: [] };
+}
+
+export const CHECKS = {
+  skills: checkSkills,
+  links: checkLinks,
+  version: checkVersion,
+  workflow: checkWorkflow,
+};
 
 export function run(root, names, log = console.log) {
   let failed = false;

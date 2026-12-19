@@ -159,7 +159,7 @@ if". A page without the last two is not finished.
 
 Find the questions of real end users before you write "Common questions" or select a guide:
 
-1. Search the issues: `gh api -X GET search/issues -f q='repo:b0r1sp/beancount-plugin <name>'`.
+1. Search the issues with the name (recipe "Search the issues" of [`develop/recipes.md`](../develop/recipes.md)).
    A question that comes twice is a question that the page must answer.
 2. Read `docs/changelog.md` and the fragments in `changelog.d/`. Each item that was renamed,
    moved or changed causes the question "where is it now?".

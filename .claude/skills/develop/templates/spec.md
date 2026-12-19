@@ -1,6 +1,8 @@
 # Spec: <result for the end user>
 
-Labels: `spec`. Language: English. No personal data, no real book data.
+Labels: `spec`. Language: English. No personal data, no real user data.
+
+Workflow version: <content of `VERSION` at the time of the spec>
 
 ## Goal
 
@@ -9,16 +11,23 @@ Labels: `spec`. Language: English. No personal data, no real book data.
 ## Classification
 
 - UI class: K<0|1|2|3> — <reason from classify.md>
-- Surfaces: <chat answer | tool message | Excel workbook | report UI | none>
-- Release impact: <none | patch | minor | major> — <reason>. The rules are in `dev/README.md`,
-  section "Make a release".
+- Surfaces: <surfaces of the config that change | none>
+- Release impact: <none | patch | minor | major> — <reason>
 
 ## Design
 
-- K1 to K3: ADR `dev/adr/<spec-n>-<slug>.md` (the spec number with 4 digits), prototype branch `proto/<YYYY-MM-DD>-<slug>`, run
-  folder `dev/design/runs/<YYYY-MM-DD>-<slug>/`.
+- K1 to K3: ADR `<spec-n>-<slug>.md` (the spec number with 4 digits), prototype branch
+  `proto/<YYYY-MM-DD>-<slug>`, run folder `<YYYY-MM-DD>-<slug>/` of `feature-design`.
 - K0: none.
-- Modules of the standards: design <…>, language <…>.
+- Modules of the standards of the config: <…>
+
+## Touches
+
+- <area: a folder, a file of shared rules, an interface or a behaviour>
+
+Overlap with open specs:
+
+- <spec #m: shared area — serialize | contract owner | proceed (decision of the developer)> | none
 
 ## Decisions
 

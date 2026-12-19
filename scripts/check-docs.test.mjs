@@ -1,13 +1,22 @@
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, beforeEach, describe, test } from 'node:test';
 
 import {
+  CONFIG_FILE,
+  CONFIG_SECTIONS,
+  CORE_MARKER,
+  CORE_STEPS,
+  MAX_CORE_CHARACTERS,
+  RECIPES_FILE,
   checkLinks,
   checkSkills,
   checkVersion,
+  checkWorkflow,
+  corePart,
+  stepsWithoutGate,
   findLinks,
   parseFrontmatter,
   run,
@@ -83,11 +92,16 @@ describe('check 1: skills', () => {
     assert.match(checkSkills(root).errors[0], /1025 characters, the limit is 1024/);
   });
 
-  test('warns for a long description of a seed skill', () => {
+  test('warns for a long description of a seed skill in the exception list', () => {
     skill('develop', `name: develop\ndescription: ${'x'.repeat(1025)}`);
-    const { errors, warnings } = checkSkills(root);
+    const { errors, warnings } = checkSkills(root, { develop: 'ticket #3' });
     assert.deepEqual(errors, []);
     assert.match(warnings[0], /until ticket #3/);
+  });
+
+  test('fails for a long description of develop after ticket #3', () => {
+    skill('develop', `name: develop\ndescription: ${'x'.repeat(1025)}`);
+    assert.match(checkSkills(root).errors[0], /develop\/SKILL\.md: "description" has 1025/);
   });
 
   test('fails for a skill folder without SKILL.md', () => {
@@ -167,6 +181,85 @@ describe('check 4: version', () => {
     write('VERSION', '1.2.3\n');
     write('CHANGELOG.md', '## 1.2.30\n');
     assert.deepEqual(checkVersion(root).errors, ['CHANGELOG.md: no section "## 1.2.3"']);
+  });
+});
+
+function step(id, gate = true) {
+  return `### ${id}. Step ${id}\n\nText.\n\n${gate ? '**Gate:** done.\n\n' : ''}`;
+}
+
+function validWorkflow() {
+  const steps = CORE_STEPS.map((id) => step(id)).join('');
+  write('.claude/skills/develop/SKILL.md', `---\nname: develop\n---\n\n${steps}${CORE_MARKER} -->\n\n## Rest\n`);
+  write('.claude/skills/develop/recipes.md', '`gh api repos/OWNER/REPO/issues/<n>`\n');
+  write(
+    '.claude/workflow/config.md',
+    [
+      ...CONFIG_SECTIONS.map((section) => `## ${section}\n`),
+      '- Owner/repo: `a/b`',
+      '- Check command: `scripts/check.sh`',
+      '',
+    ].join('\n'),
+  );
+  write('.claude/skills/develop/templates/pr.md', '## Findings\n');
+  write('.claude/skills/develop/templates/spec-pr.md', '## Findings\n');
+  write('.claude/skills/develop/templates/spec.md', 'Workflow version: x\n\n## Touches\n');
+  write('.claude/skills/develop/templates/finding.md', '## Proposed fix\n');
+  write('AGENTS.md', 'Branch `finding/<n>-<slug>`. Facts: `.claude/workflow/config.md`.\n');
+}
+
+describe('check 5: workflow', () => {
+  test('passes for a valid workflow', () => {
+    validWorkflow();
+    assert.deepEqual(checkWorkflow(root).errors, []);
+  });
+
+  test('fails when the core part is longer than 5,000 tokens', () => {
+    validWorkflow();
+    const long = `---\nname: develop\n---\n\n${'x'.repeat(MAX_CORE_CHARACTERS)}\n${CORE_STEPS.map((id) => step(id)).join('')}${CORE_MARKER} -->\n`;
+    write('.claude/skills/develop/SKILL.md', long);
+    assert.match(checkWorkflow(root).errors[0], /the core part has \d+ characters, the limit is 20000/);
+  });
+
+  test('fails without the core marker', () => {
+    validWorkflow();
+    write('.claude/skills/develop/SKILL.md', step('1'));
+    assert.match(checkWorkflow(root).errors[0], /no core marker/);
+  });
+
+  test('fails for a step without a gate and for a step after the marker', () => {
+    validWorkflow();
+    const steps = CORE_STEPS.filter((id) => id !== '14')
+      .map((id) => step(id, id !== '7'))
+      .join('');
+    write('.claude/skills/develop/SKILL.md', `${steps}${CORE_MARKER} -->\n${step('14')}`);
+    assert.deepEqual(stepsWithoutGate(corePart(readFileSync(join(root, '.claude/skills/develop/SKILL.md'), 'utf8'))), [
+      '7 (no "**Gate:**")',
+      '14 (no heading "### 14.")',
+    ]);
+  });
+
+  test('fails for "gh api" outside recipes.md', () => {
+    validWorkflow();
+    write('.claude/skills/write-docs/end-user.md', '# Page\n\nRun `gh api search/issues`.\n');
+    assert.deepEqual(checkWorkflow(root).errors, [
+      `.claude/skills/write-docs/end-user.md:3: "gh api" outside ${RECIPES_FILE}`,
+    ]);
+  });
+
+  test('fails for a config without a section and a template without "Findings"', () => {
+    validWorkflow();
+    write('.claude/workflow/config.md', '## Repository\n\n- Owner/repo: `a/b`\n- Check command: `c`\n');
+    write('.claude/skills/develop/templates/pr.md', '## Assumptions\n');
+    const { errors } = checkWorkflow(root);
+    assert.ok(errors.includes(`${CONFIG_FILE}: no section "## Labels"`));
+    assert.ok(errors.includes('.claude/skills/develop/templates/pr.md: no "## Findings"'));
+  });
+
+  test('fails without the config', () => {
+    validWorkflow();
+    rmSync(join(root, CONFIG_FILE));
+    assert.deepEqual(checkWorkflow(root).errors, [`${CONFIG_FILE}: missing`]);
   });
 });
 
