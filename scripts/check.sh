@@ -3,7 +3,8 @@
 #
 # Checks:
 #   1. skills:  each .claude/skills/*/SKILL.md has "name" (the folder name) and "description"
-#               (at most 1,024 characters).
+#               (at most 1,024 characters). The skills release, sweep and retro have
+#               "disable-model-invocation: true".
 #   2. links:   each relative link in a Markdown file resolves to a file or a folder.
 #   3. scripts: "bash -n" for each scripts/*.sh, and "node --test 'scripts/*.test.mjs'" when a
 #               *.test.mjs exists.
@@ -11,7 +12,8 @@
 #   5. workflow: the core part of .claude/skills/develop/SKILL.md (before the marker
 #               "<!-- end of core") has at most 20,000 characters (5,000 tokens) and holds the
 #               steps 1 to 14 and F1 to F4, each with "**Gate:**". Only develop/recipes.md has
-#               "gh api" commands. .claude/workflow/config.md has its sections. The templates
+#               "gh api" commands. .claude/workflow/config.md has its sections and the lines
+#               "Owner/repo", "Package repository" and "Check command". The templates
 #               have "Findings", "Touches" and "Workflow version". AGENTS.md names the branch
 #               finding/<n>-<slug> and the config.
 #

@@ -1,0 +1,118 @@
+---
+name: retro
+description: Retrospective of the workflow after a spec. Collects the assumptions, review findings, open problems, finding issues, stops and questions of a finished spec, or takes a list of gaps from the developer. Sorts each item into a gap of the workflow (a step, a gate, a template or a script of the package agent-dev-workflow) or a gap of the repository. Files each workflow gap, after a yes of the developer, as a finding issue in the package repository. Only the developer starts it, for example "/retro 336" or "retro for spec #12".
+disable-model-invocation: true
+---
+
+# Retro
+
+The package `agent-dev-workflow` is a read-only copy in each repository that uses it (R3-Q4 of
+spec #1). A repository changes only `.claude/workflow/config.md`. A gap of the workflow goes to
+the package through this skill, not into the copy.
+
+Only the developer starts this skill. Reply to the developer in the language of the developer's
+message, with the rules of `AGENTS.md`. Write each issue in English.
+
+Read these facts in [`.claude/workflow/config.md`](../../workflow/config.md):
+
+- "Owner/repo": the source repository. The spec, its tickets, PRs and `finding` issues are there.
+- "Package repository": the repository of the package. The workflow gaps go there.
+
+Each command of the REST API is in [`recipes.md`](../develop/recipes.md) of `develop`. For a recipe in the
+package repository, use the value "Package repository" for `OWNER/REPO`.
+
+Run the four steps in order. Each step ends on a gate. This skill reads the source repository
+only. It does not change a file, an issue or a PR there.
+
+## Terms
+
+| Term | Meaning |
+| --- | --- |
+| Item | One problem from the sources of step 2, or one gap from the list of the developer. |
+| Workflow gap | An item whose cause is in the package: a step, a gate, a template, a recipe, a check or a script of `agent-dev-workflow`. |
+| Repository gap | An item whose cause is in the source repository: its code, its config, its standards, its tests, or one ticket. |
+| Evidence | The link to the issue, the PR or the comment that shows the item, and a quote of at most 3 lines. |
+
+## 1. Input
+
+Get one of these inputs from the developer's message:
+
+- The number of a finished spec of the source repository. A spec is finished when its spec PR is
+  merged or closed.
+- A list of gaps. Each gap is one item. Ask for the spec of each gap, or write "none".
+
+If the message has no input, ask for it. If the spec is not finished, tell the developer and ask
+whether to continue.
+
+**Gate:** you have a spec number or a list of gaps. For a spec, you know its state.
+
+## 2. Collect
+
+Skip this step for a list of gaps. For a spec, read these sources with the recipes:
+
+1. The spec and its comments (recipes "Read an issue", "Read the comments of an issue").
+2. Each ticket of the spec and its comments (recipe "List the tickets of a spec"). A comment of
+   a stopped ticket session holds a question and the options (`afk.md`, "Open questions").
+3. Each PR into the spec branch (recipe "List the PRs into a branch"). Read the body (recipe
+   "Read the body of a PR"). Take the sections "Assumptions", "Review findings", "Findings" and
+   "Open problems".
+4. The spec PR: its body, its review comments and its comments (recipes "List the PRs of a
+   branch", "Read the body of a PR", "Read the review comments of a PR").
+5. The `finding` issues that name the spec in "Found in" (recipe "Search the issues", terms
+   `label:finding "#<spec-n>"`).
+6. The comments of the coordinator on the spec: tickets that were blocked, restarted or handed
+   over.
+
+Write each item into a list with its evidence. Skip an entry "none". Join items with the same
+cause into one item.
+
+**Gate:** each source of the list has a result, or "none". Each item has evidence.
+
+## 3. Sort
+
+For each item, ask: would the same problem come back in a different repository that uses the
+package? Use these rules:
+
+- **Workflow gap:** the item names a step, a gate, a template, a recipe, a check or a script of
+  the package. Or the package text was wrong, missing or not clear, and an agent made a
+  reasonable mistake with it. Or a rule of the package needed a fact that the config does not
+  have.
+- **Repository gap:** the item is about the code, the tests, the standards or the config of the
+  source repository, or about one ticket only. It stays there as a `finding` issue. If it has no
+  issue, list it for the developer. Do not create it in this skill.
+- **No gap:** the item is solved in the spec, and its cause cannot come back. List it, but do not
+  file it.
+
+Then search the open issues of the package repository for each workflow gap (recipe "Search for
+duplicates", with the value "Package repository"). Note each match.
+
+Show the developer a table: number, item, sort, reason in one line, evidence, match in the
+package repository.
+
+**Gate:** each item has a sort and a reason. Each workflow gap has the result of the duplicate
+search.
+
+## 4. File
+
+Ask the developer for a yes for each workflow gap. A yes for the whole table is a yes for each
+workflow gap in it. File nothing without a yes.
+
+For each workflow gap with a yes:
+
+1. On a match in the package repository, write a comment on that issue: the source repository,
+   the spec, the evidence (recipe "Write a comment").
+2. Otherwise write the body with [`templates/gap.md`](templates/gap.md). Create the issue with
+   the label `finding` in the package repository (recipe "Create an issue").
+
+Give the developer the URL of each issue and each comment.
+
+**Gate:** each workflow gap with a yes has an issue or a comment in the package repository. The
+developer has the URLs. The source repository has no change.
+
+## Mistakes that agents often make
+
+- They file an issue before the yes of the developer.
+- They file a repository gap in the package repository, or a workflow gap in the source
+  repository.
+- They write the gap without evidence, or with personal data or real user data in a quote.
+- They fix the gap in the read-only copy of the package in the source repository.
