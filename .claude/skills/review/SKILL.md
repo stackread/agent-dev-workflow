@@ -1,13 +1,13 @@
 ---
 name: review
-description: Automated review of a change by sub-agents with a fresh context. Mode "diff" - one sub-agent checks the spec (each acceptance criterion and decision is built, nothing out of scope is built), one checks the standards (the standards of the config, AGENTS.md, the developer text rules, the docs review list). Mode "lost changes" - one sub-agent compares a merge commit with both parents and lists each change that the merge dropped. Output - a list of findings with axis, file:line, rule and "must" or "should". Use it in these cases. Step 9 of the skill develop - review the diff of a ticket, fast-lane or finding branch, also for a repair at step 13. Step 14 of develop - the guard reviews the merge of origin/main into the spec branch. A request - "review this diff", "prüfe den Diff", "review the merge commit", "find lost changes".
+description: Automated review of a change by sub-agents with a fresh context. Mode "diff" - one sub-agent checks the spec (each acceptance criterion and decision is built, nothing out of scope is built). A second sub-agent checks the standards (the standards of the config, AGENTS.md, the developer text rules, the docs review list). Mode "lost changes" - one sub-agent compares a merge commit with both parents and lists each change that the merge dropped. Output - a list of findings with axis, file:line, rule and "must" or "should". Use it in these cases. Step 9 of the skill develop - review the diff of a ticket, fast-lane or finding branch, also for a repair at step 13. Step 14 of develop - the guard reviews the merge of origin/main into the spec branch. A request - "review this diff", "prüfe den Diff", "review the merge commit", "find lost changes".
 ---
 
 # Review
 
 The author of a change does not review it. Sub-agents with a fresh context review it. Each
-sub-agent gets the documents and the diff, not the conclusion of the author: no PR summary, no
-explanation of the author, no list of what the author thinks is done.
+sub-agent gets the documents and the diff. It gets no conclusion of the author: no PR summary,
+no explanation, no list of done work.
 
 Read the facts of this repository in [`.claude/workflow/config.md`](../../workflow/config.md).
 The decisions are R2-Q4, R3-Q2 and Q4 of spec #1 of `b0r1sp/agent-dev-workflow`.
@@ -31,18 +31,18 @@ mode "diff" in the same turn, so that they run in parallel. Wait for both result
 
 1. Find the inputs:
    - the base: the spec branch for a ticket, `main` for a fast-lane change, a finding fix or a
-     spec PR;
+     repair of the spec PR at step 13 of `develop` (its steps 7 to 9 run on the spec branch);
    - the diff command: `git diff origin/<base>...HEAD`. Run `git fetch origin <base>` first;
    - the ticket and the spec, with number and text. A finding fix has the `finding` issue as its
-     ticket. A spec PR has the spec and all its tickets;
+     ticket. A repair of the spec PR has the spec and all its tickets;
    - the standards of the config (section "Standards"), the modules that the ticket names,
      `AGENTS.md`, and [`.claude/skills/write-docs/review.md`](../write-docs/review.md).
 2. Fill in [`templates/spec-agent.md`](templates/spec-agent.md) and
-   [`templates/standards-agent.md`](templates/standards-agent.md). Replace each `<…>` with its
-   value. Skip a standard that the config gives as "none".
+   [`templates/standards-agent.md`](templates/standards-agent.md). Replace each slot that the
+   template lists. Skip a standard that the config gives as "none".
 3. Start the two sub-agents with the filled-in prompts ([Tools](#tools)).
 4. Merge the two lists into one list with the format of [Findings](#findings). Remove a finding
-   that both sub-agents report. Keep the one with the stronger level.
+   that both sub-agents report. Keep the "must" finding.
 5. Check each finding against the diff. Drop a finding that the diff does not show. Write the
    reason into the PR, section "Review findings".
 6. Act on the findings ([Act on the findings](#act-on-the-findings)).
@@ -52,7 +52,8 @@ mode "diff" in the same turn, so that they run in parallel. Wait for both result
 1. Find the merge commit `<merge>`. Its first parent `<merge>^1` is the branch that received the
    merge, for example the spec branch. Its second parent `<merge>^2` is the merged branch, for
    example `origin/main`.
-2. Fill in [`templates/lost-changes-agent.md`](templates/lost-changes-agent.md).
+2. Fill in [`templates/lost-changes-agent.md`](templates/lost-changes-agent.md). Replace each
+   slot that the template lists.
 3. Start one sub-agent with the filled-in prompt ([Tools](#tools)).
 4. Each lost change is a "must" finding. Act on it ([Act on the findings](#act-on-the-findings)).
 
@@ -71,9 +72,12 @@ Each sub-agent gives one line for each finding, in this format:
 - **Rule:** the acceptance criterion, the decision of the spec (for example `Q4`), "out of
   scope", the rule identifier of a standard, the section of `AGENTS.md`, or the item number of
   `write-docs/review.md`. Write `-` when no rule has an identifier.
-- **Must:** the diff misses an acceptance criterion or a decision, builds something that "Out of
-  scope" excludes, breaks a "must" or "do not" rule, breaks item 1 to 8 of
-  `write-docs/review.md`, or drops a change in a merge.
+- **Must:** one of these conditions is true:
+  - the diff misses an acceptance criterion or a decision of the spec;
+  - the diff builds something that "Out of scope" excludes;
+  - the diff breaks a "must", "do not" or "never" rule;
+  - the diff breaks item 1 to 8 of `write-docs/review.md`;
+  - a merge drops a change of a parent.
 - **Should:** each other finding, for example a "prefer" rule or item 9 to 14 of
   `write-docs/review.md`.
 

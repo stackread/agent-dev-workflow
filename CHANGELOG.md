@@ -36,7 +36,8 @@ phase, PATCH needs no action.
   coordinator.
 - The description of `develop` has at most 1,024 characters. The seed exception for it is gone.
 - `develop` step 9 and the guard of step 14 start the skill `review`. `afk.md` and
-  `coordinate.md` do not repeat its instruction.
+  `coordinate.md` do not repeat its instruction. `write-docs/review.md` is the docs list of the
+  standards sub-agent of `review`.
 
 ## 0.1.0 - 2026-12-19
 

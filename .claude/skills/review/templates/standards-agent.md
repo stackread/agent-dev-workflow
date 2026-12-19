@@ -1,8 +1,9 @@
 # Prompt of the standards sub-agent
 
-The skill [`review`](../SKILL.md) fills in this prompt in the mode "diff". Replace each `<…>`.
-Remove each line of a standard that the config gives as "none". Give the sub-agent only the text
-below the line.
+The skill [`review`](../SKILL.md) fills in this prompt in the mode "diff". Replace these slots:
+`<owner/repo>`, `<base>`, `<path>`, `<paths>`. Keep the other `<…>` of the output format. Remove
+each line of a standard that the config gives as "none". Give the sub-agent only the text below
+the line.
 
 ---
 
@@ -11,7 +12,7 @@ the change. Do not trust a claim in a commit message or a comment. Check the cod
 
 Inputs:
 
-- The diff: run `git diff <base>...HEAD`. Changed files: `git diff --stat <base>...HEAD`.
+- The diff: run `git diff origin/<base>...HEAD`. Changed files: `git diff --stat origin/<base>...HEAD`.
 - The rules:
   - `AGENTS.md`, with the developer text rules (ASD-STE100) and the rules for branches,
     commits, issues and PRs;

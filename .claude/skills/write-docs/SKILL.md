@@ -1,6 +1,6 @@
 ---
 name: write-docs
-description: Documentation workflow of this repository - find the reader, find the home of each fact, write with the branch file for end users or developers, review. Use when you write, change, move or review documentation, in German or English, for example the README, a page in docs/ or dev/, the changelog, a command page, a guide, a reference entry, a quick start, an ADR, a skill, AGENTS.md, CLAUDE.md or a diagram, "schreibe die Doku …", "aktualisiere das README …", "dokumentiere …", "update the docs", and in step 8 and the docs axis of step 9 of the skill develop.
+description: Documentation workflow of this repository - find the reader, find the home of each fact, write with the branch file for end users or developers, review. Use when you write, change, move or review documentation, in German or English, for example the README, a page in docs/ or dev/, the changelog, a command page, a guide, a reference entry, a quick start, an ADR, a skill, AGENTS.md, CLAUDE.md or a diagram, "schreibe die Doku …", "aktualisiere das README …", "dokumentiere …", "update the docs", and in step 8 of the skill develop.
 ---
 
 # Write docs
@@ -12,9 +12,8 @@ one **home**. Each other place that needs the fact links to the home.
 Run the four steps in order. Each step ends on a gate. Do not start the next step before the gate
 is met.
 
-Step 8 of [`develop`](../develop/SKILL.md) calls this skill for each change. The docs axis of the
-automated review (step 9, [`afk.md`](../develop/afk.md#automated-review)) uses
-[`review.md`](review.md).
+Step 8 of [`develop`](../develop/SKILL.md) calls this skill for each change. The standards
+sub-agent of the skill [`review`](../review/SKILL.md) (step 9) uses [`review.md`](review.md).
 
 ## Terms
 

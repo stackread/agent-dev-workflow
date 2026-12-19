@@ -1,14 +1,15 @@
 # Review list for documentation
 
-Use this list in step 4 of [`write-docs`](SKILL.md) and on the docs axis of the automated review
-(step 9 of [`develop`](../develop/SKILL.md), [`afk.md`](../develop/afk.md#automated-review)).
+Use this list in step 4 of [`write-docs`](SKILL.md). The standards sub-agent of the skill
+[`review`](../review/SKILL.md) also uses it (step 9 of [`develop`](../develop/SKILL.md)).
 
 Go through each item for each changed text and for each text that the change makes wrong. For
 each finding, give the file and the line, the item number, what is wrong and the repair. Report
 only findings that you can show in the diff or in the files.
 
-Items 1 to 8 are "must" rules. Repair each finding. Items 9 to 14 are "prefer" rules. Repair the
-finding, or write the reason into the PR, section "Review findings".
+Items 1 to 8 are "must" rules. Repair each finding. Items 9 to 14 are "prefer" rules. In the
+skill `review`, they give "should" findings
+([Act on the findings](../review/SKILL.md#act-on-the-findings)).
 
 ## Must
 
