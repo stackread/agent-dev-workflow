@@ -24,9 +24,9 @@ phase, PATCH needs no action.
 - `develop/recipes.md` with all `gh api` commands, and `.claude/workflow/config.md` with the
   facts of the repository.
 - The check `workflow` of `scripts/check.sh`.
-- The skill `retro`: it collects the gaps of a finished spec, sorts them into gaps of the workflow
-  and gaps of the repository, and files each workflow gap after a yes of the developer as a
-  `finding` issue in the package repository. Only the developer invokes it.
+- The skill `retro`. It collects the gaps of a finished spec. It sorts each gap into a gap of the
+  workflow or a gap of the repository. After a yes of the developer, it files each workflow gap
+  as a `finding` issue in the package repository. Only the developer invokes it.
 - `.claude/workflow/config.md`: the key "Package repository". `develop/recipes.md`: the recipes
   "Read the body of a PR", "List the PRs into a branch" and "List the PRs of a branch".
 - `scripts/check.sh`: the skills `release`, `sweep` and `retro` must have

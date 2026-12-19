@@ -9,8 +9,7 @@ the package changes only this file (R2-Q2 of spec #1).
 - Owner/repo: `b0r1sp/agent-dev-workflow`
 - Default branch: `main`
 - Commit author: `b0r1sp <b0r1sp@users.noreply.github.com>`
-- Package repository: `b0r1sp/agent-dev-workflow`. The skill `retro` files the gaps of the
-  workflow there.
+- Package repository: `b0r1sp/agent-dev-workflow`
 
 ## Check command
 

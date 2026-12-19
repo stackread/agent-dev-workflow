@@ -5,8 +5,6 @@ by its name and link here. They do not repeat a command.
 
 - Only `gh api` (REST) works in the cloud sessions. GraphQL and `gh pr` or `gh issue` do not work.
 - `OWNER/REPO` is the value "Owner/repo" of [`.claude/workflow/config.md`](../../workflow/config.md).
-  The skill [`retro`](../retro/SKILL.md) uses the value "Package repository" for a recipe in the
-  package repository.
 - Write each body into a file in the scratchpad first. `-F body=@<file>` reads the file.
 - In a local session, run each `gh` command with the sandbox off ([`afk.md`](afk.md#local-session)).
 
