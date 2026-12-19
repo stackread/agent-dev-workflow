@@ -363,6 +363,7 @@ describe('copy in a repository that uses the package', () => {
   test('rootOf finds the top level of git from a subdirectory, and --root wins', () => {
     assert.equal(rootOf(null, join(repo, '.claude/workflow/scripts')), repo);
     assert.equal(rootOf('../..', join(repo, '.claude/workflow')), repo);
+    assert.equal(rootOf('.claude', repo), join(repo, '.claude'));
   });
 
   test('the copy reads the config of the repository root, not .claude/workflow/.claude/workflow/', () => {
