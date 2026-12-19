@@ -28,7 +28,7 @@ Answer the questions in this order. The first "yes" sets the class.
 
 | Class | Meaning | Step 2 of `develop` | Modules of the standards |
 | --- | --- | --- | --- |
-| K0 | No visible change. Example: a faster parser that keeps all messages. | Grilling (`grilling.md`). No design phase. | — |
+| K0 | No visible change. Example: a faster parser that keeps all messages. | Grilling (skill [`grilling`](../grilling/SKILL.md)). No design phase. | — |
 | K1 | Only text changes. | `feature-design` steps 2–5, 7, 8. No prototype. | The text modules of the language standard |
 | K2 | A new element in an existing view. | `feature-design` steps 2–8. Prototype in the existing page. | Text modules, and the design modules of the element |
 | K3 | A new view or page. | `feature-design` steps 2–8. Prototype with up to 3 variants. | The modules of both standards for the page |

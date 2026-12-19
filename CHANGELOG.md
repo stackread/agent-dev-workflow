@@ -24,6 +24,15 @@ phase, PATCH needs no action.
 - `develop/recipes.md` with all `gh api` commands, and `.claude/workflow/config.md` with the
   facts of the repository.
 - The check `workflow` of `scripts/check.sh`.
+- The skill `grilling`: one skill with the roots for K0, for a docs-only change and for a design,
+  with the source and the licence of the original by Matt Pocock. It replaces
+  `develop/grilling.md` and `feature-design/grilling.md`.
+- `write-docs/developer-text.md`: the ASD-STE100 rules, the default when the config names no
+  language standard.
+- New keys in `.claude/workflow/config.md` for `feature-design` and `write-docs`: pattern
+  catalog, reference catalog, research folder, UI source, demo data, dev server, screenshot tool,
+  end-user docs folder, docs site navigation, entry for developers, changelog fragments and their
+  format, docs check.
 - `scripts/frontier.mjs`: decides the next actions of step 11 for a spec (`start`, `archive`,
   `archive_by_hand`, `ask_developer`, `open_spec_pr`, `wait`). The coordinator gives it the
   states of the sessions as JSON and executes the actions.
@@ -51,6 +60,9 @@ phase, PATCH needs no action.
   `b0r1sp/beancount-plugin`. A handed-over spec gets its ticket sessions from the fresh
   coordinator.
 - The description of `develop` has at most 1,024 characters. The seed exception for it is gone.
+- `feature-design` and `write-docs` read the paths of the standards, the catalogs, the UI, the
+  docs and the changelog from the config. When the config names no language standard, the
+  ASD-STE100 rules of `write-docs/developer-text.md` are the default.
 - `develop/coordinate.md` step 11 runs `scripts/frontier.mjs` and executes its actions, instead
   of the checks by hand.
 

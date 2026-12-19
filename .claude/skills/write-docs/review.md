@@ -13,29 +13,32 @@ finding, or write the reason into the PR, section "Review findings".
 ## Must
 
 1. **Coverage of the change.** Each document that the ticket names under "End-user docs" and
-   "Developer docs" is updated. Each document that the change makes wrong is updated: `README.md`,
-   `plugin/README.md`, `docs/`, `dev/`, the skills, `AGENTS.md`, `CLAUDE.md`.
+   "Developer docs" is updated. Each document that the change makes wrong is updated: the
+   end-user docs and the developer docs of the config
+   ([`.claude/workflow/config.md`](../../workflow/config.md), section "Docs"), the skills,
+   `AGENTS.md`, `CLAUDE.md`.
 2. **Docs agree with the code.** Each command, tool, variable, path, file name and number in the
    changed docs exists and is spelled as in the code.
 3. **One home.** Each fact has exactly one home. Each other mention is a link, with at most one
    line of summary ([`end-user.md`](end-user.md#one-home-for-each-fact)).
-4. **Right reader, right place.** End-user text is in `README.md`, `plugin/README.md`, `docs/` or
-   `.github/ISSUE_TEMPLATE/`. Developer text is in `dev/`, the skills, `AGENTS.md`,
-   `CLAUDE.md`, `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md` or `THIRD_PARTY_LICENSES.md`
-   ([table of readers](SKILL.md#readers)).
+4. **Right reader, right place.** End-user text is in the end-user docs of the config or in
+   `.github/ISSUE_TEMPLATE/`. Developer text is in the developer docs of the config, the skills,
+   `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md` or
+   `THIRD_PARTY_LICENSES.md` ([table of readers](SKILL.md#readers)).
 5. **Links.** Each relative link and each anchor resolves.
-6. **Changelog.** A change that the end user can see has an entry in the fragment
-   `changelog.d/<spec-n>.md` of its spec ([format](../../../changelog.d/README.md)). The change
-   does not write into `docs/changelog.md`.
+6. **Changelog.** A change that the end user can see has an entry. With changelog fragments in
+   the config, the entry is in the fragment of its spec, and the change does not write into the
+   changelog. Without fragments, the entry is in the changelog of the config, section
+   "Unreleased" ([`SKILL.md`](SKILL.md#3-write), step 3).
 7. **Diagrams.** Each changed diagram source has a new PNG. The diagram uses the names of its
    source of truth.
-8. **No personal data, no real book data.** The repository is public.
+8. **No personal data, no real data of the end user.** The repository can be public.
 
 ## Prefer
 
 9. **Developer text rules.** Short sentences, one idea per sentence, active voice, steps as a
    numbered list, one word for one thing, no filler words
-   ([developer text](../../../dev/language-standard.md#developer-text)).
+   ([developer text rules](developer-text.md), or the language standard of the config).
 10. **Templates.** A command page, a guide, a reference entry and a changelog entry follow their
     template in [`templates/`](templates/), in the order of the template.
 11. **Real questions.** "Common questions" holds only questions from the
