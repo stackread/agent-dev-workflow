@@ -57,6 +57,9 @@ by its name and link here. They do not repeat a command.
 | Read the merge state of a PR | `gh api repos/OWNER/REPO/pulls/<pr> --jq '[.merged, .base.ref, .mergeable, .mergeable_state] \| @tsv'` |
 | Read the CI checks of a PR | `gh api repos/OWNER/REPO/commits/<head sha>/check-runs --jq '.check_runs[] \| [.name, .status, .conclusion] \| @tsv'` |
 | Read the review comments of a PR | `gh api repos/OWNER/REPO/pulls/<pr>/comments` and `gh api repos/OWNER/REPO/pulls/<pr>/reviews` |
+| Read the body of a PR | `gh api repos/OWNER/REPO/pulls/<pr> --jq .body` |
+| List the PRs into a branch | `gh api 'repos/OWNER/REPO/pulls?state=all&base=<branch>&per_page=100' --jq '.[] \| [.number, .merged_at, .title] \| @tsv'` |
+| List the PRs of a branch | `gh api 'repos/OWNER/REPO/pulls?state=all&head=<owner>:<branch>&per_page=100' --jq '.[] \| [.number, .base.ref, .merged_at, .title] \| @tsv'` |
 | Answer a review comment | `gh api repos/OWNER/REPO/pulls/<pr>/comments/<comment id>/replies -F body=@<file>` |
 | Squash-merge a PR | `gh api -X PUT repos/OWNER/REPO/pulls/<pr>/merge -f merge_method=squash` |
 | Merge a PR with a merge commit | `gh api -X PUT repos/OWNER/REPO/pulls/<pr>/merge -f merge_method=merge` |

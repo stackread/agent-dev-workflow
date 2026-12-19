@@ -29,6 +29,13 @@ phase, PATCH needs no action.
   developer starts it. `develop` step 1 shows its short report. Its commands are in
   `develop/recipes.md`, section "Sweep".
 - The label `idea` for a placeholder spec in `.claude/workflow/config.md`.
+- The skill `retro`. It collects the gaps of a finished spec. It sorts each gap into a gap of the
+  workflow or a gap of the repository. After a yes of the developer, it files each workflow gap
+  as a `finding` issue in the package repository. Only the developer invokes it.
+- `.claude/workflow/config.md`: the key "Package repository". `develop/recipes.md`: the recipes
+  "Read the body of a PR", "List the PRs into a branch" and "List the PRs of a branch".
+- `scripts/check.sh`: the skills `release`, `sweep` and `retro` must have
+  `disable-model-invocation: true`, and the config must have the line "Package repository".
 - The skill `release` for a version release. Only the developer starts it.
 - The tag workflow `.github/workflows/release.yml`: it creates the tag `v<version>` and the
   GitHub release on the merge of a branch `release/<version>`.

@@ -104,6 +104,14 @@ describe('check 1: skills', () => {
     assert.match(checkSkills(root).errors[0], /develop\/SKILL\.md: "description" has 1025/);
   });
 
+  test('fails for a skill of the developer without "disable-model-invocation: true"', () => {
+    skill('retro', 'name: retro\ndescription: Files gaps.');
+    skill('sweep', 'name: sweep\ndescription: Reports.\ndisable-model-invocation: true');
+    assert.deepEqual(checkSkills(root).errors, [
+      '.claude/skills/retro/SKILL.md: no "disable-model-invocation: true" (only the developer invokes it)',
+    ]);
+  });
+
   test('fails for a skill folder without SKILL.md', () => {
     mkdirSync(join(root, '.claude/skills/alpha'), { recursive: true });
     assert.deepEqual(checkSkills(root).errors, ['.claude/skills/alpha/SKILL.md: missing']);
@@ -197,6 +205,7 @@ function validWorkflow() {
     [
       ...CONFIG_SECTIONS.map((section) => `## ${section}\n`),
       '- Owner/repo: `a/b`',
+      '- Package repository: `p/q`',
       '- Check command: `scripts/check.sh`',
       '',
     ].join('\n'),
@@ -262,6 +271,19 @@ describe('check 5: workflow', () => {
     const { errors } = checkWorkflow(root);
     assert.ok(errors.includes(`${CONFIG_FILE}: no section "## Labels"`));
     assert.ok(errors.includes('.claude/skills/develop/templates/pr.md: no "## Findings"'));
+  });
+
+  test('fails for a config without the package repository', () => {
+    validWorkflow();
+    write('.claude/workflow/config.md', [
+      ...CONFIG_SECTIONS.map((section) => `## ${section}\n`),
+      '- Owner/repo: `a/b`',
+      '- Check command: `c`',
+      '',
+    ].join('\n'));
+    assert.deepEqual(checkWorkflow(root).errors, [
+      `${CONFIG_FILE}: no line "- Package repository: \`<owner>/<repo>\`"`,
+    ]);
   });
 
   test('fails without the config', () => {
