@@ -90,6 +90,13 @@ phase, PATCH needs no action.
 - The seed exceptions of `scripts/check-docs.mjs`. A link to a missing file in a skill fails the
   check `links`, also for a path of `b0r1sp/beancount-plugin`. (#11)
 
+### Fixed
+
+- `scripts/frontier.mjs` runs as the copy `.claude/workflow/scripts/frontier.mjs` in a repository
+  that uses the package. It finds the root of the repository with `git rev-parse --show-toplevel`
+  in the working directory, or takes `--root <dir>`. It also runs through a path with a symlink.
+  (#23)
+
 ## 0.1.0 - 2026-12-19
 
 ### Added

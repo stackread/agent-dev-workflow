@@ -167,7 +167,7 @@ are for the package repository only.
 | --- | --- |
 | `scripts/check.sh` | The check command. The CI runs it on each pull request. |
 | `scripts/release.mjs` | The release command of the skill `release`. It prepares a version release in the working tree. |
-| `scripts/frontier.mjs` | Step 11 of `develop`: decides the next actions of the coordinator for a spec. The header of the script describes the input and the output. |
+| `scripts/frontier.mjs` | Step 11 of `develop`: decides the next actions of the coordinator for a spec. It finds the root of the repository with git, or takes `--root <dir>`. The header of the script describes the input and the output. |
 | `scripts/update.sh` | Install and update of the package in a repository that uses it ([Install and update](#install-and-update)). |
 | `scripts/check.mjs` | The copy check of a repository that uses the package ([Copy check](#copy-check)). |
 | `scripts/session-facts.sh` | The facts of a session after a resume or a compaction ([Hook for resume](#hook-for-resume)). |
