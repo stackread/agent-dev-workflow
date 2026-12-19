@@ -1,7 +1,7 @@
 # Prompt of the standards sub-agent
 
 The skill [`review`](../SKILL.md) fills in this prompt in the mode "diff". Replace these slots:
-`<owner/repo>`, `<base>`, `<path>`, `<paths>`. Keep the other `<…>` of the output format. Remove
+`<owner/repo>`, `<base>`, `<design-standard>`, `<language-standard>`, `<paths>`. Keep the other `<…>` of the output format. Remove
 each line of a standard that the config gives as "none". Give the sub-agent only the text below
 the line.
 
@@ -19,8 +19,8 @@ Inputs:
   - `.claude/workflow/config.md`: the facts of the repository. A skill reads a fact there, not
     from a literal path;
   - `.claude/skills/write-docs/review.md`: the review list for documentation;
-  - the design standard: `<path>`;
-  - the language standard: `<path>`;
+  - the design standard: `<design-standard>`;
+  - the language standard: `<language-standard>`;
   - the modules of the ticket: `<paths>`.
 
 Do these checks:
@@ -34,8 +34,8 @@ Do these checks:
 3. For each changed line: check each other rule ("prefer", "write", "use"). Report each break as
    a "should" finding.
 
-Report only findings that you can show in the diff or in the files. Do not report a rule break
-in a line that the change did not touch, unless the change makes the line wrong. Give one line
+Report only findings that you can show in the diff or in the files. Report only breaks in
+changed lines. Also report a line that the change makes wrong. Give one line
 for each finding, in this format:
 
 ```

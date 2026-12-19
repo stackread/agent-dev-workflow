@@ -30,8 +30,8 @@ mode "diff" in the same turn, so that they run in parallel. Wait for both result
 ## Mode "diff"
 
 1. Find the inputs:
-   - the base: the spec branch for a ticket, `main` for a fast-lane change, a finding fix or a
-     repair of the spec PR at step 13 of `develop` (its steps 7 to 9 run on the spec branch);
+   - the base. For a ticket, it is the spec branch. For a fast-lane change and a finding fix,
+     it is `main`. For a repair of the spec PR at step 13 of `develop`, it is `main`;
    - the diff command: `git diff origin/<base>...HEAD`. Run `git fetch origin <base>` first;
    - the ticket and the spec, with number and text. A finding fix has the `finding` issue as its
      ticket. A repair of the spec PR has the spec and all its tickets;
@@ -41,8 +41,9 @@ mode "diff" in the same turn, so that they run in parallel. Wait for both result
    [`templates/standards-agent.md`](templates/standards-agent.md). Replace each slot that the
    template lists. Skip a standard that the config gives as "none".
 3. Start the two sub-agents with the filled-in prompts ([Tools](#tools)).
-4. Merge the two lists into one list with the format of [Findings](#findings). Remove a finding
-   that both sub-agents report. Keep the "must" finding.
+4. Merge the two lists into one list with the format of [Findings](#findings). When both
+   sub-agents report the same finding, keep one line. When the two lines differ in level, keep
+   the line with "must".
 5. Check each finding against the diff. Drop a finding that the diff does not show. Write the
    reason into the PR, section "Review findings".
 6. Act on the findings ([Act on the findings](#act-on-the-findings)).
@@ -91,8 +92,8 @@ When a sub-agent finds nothing, it gives the line `- none`.
    Otherwise sort it with the finding triage of
    [`develop`](../develop/SKILL.md#findings): file a `finding` issue, or comment on a matching
    one.
-3. Write each finding into the PR, section "Review findings":
-   `<must|should>, <axis>, <file>:<line>, <rule> — repaired | #<finding issue> | <reason>`.
+3. Write each finding into the PR, section "Review findings", in the format of
+   [`templates/pr.md`](../develop/templates/pr.md).
 4. After a repair of a "must" finding, start the review again in the same mode. Stop after 3
    rounds. Then follow the stop rules of [`afk.md`](../develop/afk.md#open-questions).
 

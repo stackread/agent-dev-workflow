@@ -115,8 +115,7 @@ file of the config.
 ## Automated review
 
 Start the skill [`review`](../review/SKILL.md) in the mode "diff" (step 9). Give it the ticket
-and the spec. The base is the spec branch, or `main` in the fast lane and in a finding fix. Act
-on its findings as the skill says. A "must" finding blocks the merge (step 10).
+and the spec. Act on its findings as the skill says.
 
 ## Merge the ticket (step 10)
 
