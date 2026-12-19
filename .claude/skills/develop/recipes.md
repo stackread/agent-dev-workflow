@@ -57,6 +57,9 @@ by its name and link here. They do not repeat a command.
 | Read the merge state of a PR | `gh api repos/OWNER/REPO/pulls/<pr> --jq '[.merged, .base.ref, .mergeable, .mergeable_state] \| @tsv'` |
 | Read the CI checks of a PR | `gh api repos/OWNER/REPO/commits/<head sha>/check-runs --jq '.check_runs[] \| [.name, .status, .conclusion] \| @tsv'` |
 | Read the review comments of a PR | `gh api repos/OWNER/REPO/pulls/<pr>/comments` and `gh api repos/OWNER/REPO/pulls/<pr>/reviews` |
+| Read the body of a PR | `gh api repos/OWNER/REPO/pulls/<pr> --jq .body` |
+| List the PRs into a branch | `gh api 'repos/OWNER/REPO/pulls?state=all&base=<branch>&per_page=100' --jq '.[] \| [.number, .merged_at, .title] \| @tsv'` |
+| List the PRs of a branch | `gh api 'repos/OWNER/REPO/pulls?state=all&head=<owner>:<branch>&per_page=100' --jq '.[] \| [.number, .base.ref, .merged_at, .title] \| @tsv'` |
 | Answer a review comment | `gh api repos/OWNER/REPO/pulls/<pr>/comments/<comment id>/replies -F body=@<file>` |
 | Squash-merge a PR | `gh api -X PUT repos/OWNER/REPO/pulls/<pr>/merge -f merge_method=squash` |
 | Merge a PR with a merge commit | `gh api -X PUT repos/OWNER/REPO/pulls/<pr>/merge -f merge_method=merge` |
@@ -71,3 +74,32 @@ These recipes use `git`, not the REST API. They are here so that each step file 
 | Last push of a branch | `git fetch origin <branch>`, then `git log -1 --format=%cI origin/<branch>` |
 | Find the commits on `main` for a ticket | `git fetch origin main`, then `git log --oneline --since=<creation date of the spec> origin/main -- <paths of the ticket>` |
 | Delete a branch on GitHub | `git push origin --delete <branch>` |
+
+## Sweep
+
+The recipes of the skill [`sweep`](../sweep/SKILL.md). The labels are in the config, also the
+label `idea` of the placeholder specs. A list of more than 100 items needs `&page=2`, `&page=3`
+and so on, until a page is empty. Do not use `--paginate`: it can stop after the first page.
+
+| Recipe | Command |
+| --- | --- |
+| List the branches with their last commit | `git fetch --prune origin`, then `git for-each-ref --exclude=refs/remotes/origin/HEAD --format='%(refname:lstrip=3) %(objectname) %(committerdate:iso-strict)' refs/remotes/origin` |
+| List the open PRs | `gh api 'repos/OWNER/REPO/pulls?state=open&per_page=100&page=<page>' --jq '.[] \| [.number, .head.ref, .base.ref] \| @tsv'` |
+| List the merged PRs | `gh api 'repos/OWNER/REPO/pulls?state=closed&per_page=100&page=<page>' --jq '.[] \| select(.merged_at) \| [.number, .head.ref, .head.sha, .merged_at] \| @tsv'` |
+| List the closed specs | `gh api 'repos/OWNER/REPO/issues?labels=spec&state=closed&per_page=100&page=<page>' --jq '.[] \| [.number, .closed_at, .title] \| @tsv'` |
+| List the open issues with a label | `gh api 'repos/OWNER/REPO/issues?labels=<label>&state=open&per_page=100&page=<page>' --jq '.[] \| select(.pull_request \| not) \| [.number, .created_at, (.labels \| map(.name) \| join(",")), .title] \| @tsv'`. Labels: `ready-for-agent`, `blocked`, `spec`, `idea`, `finding`. |
+| Find the session IDs of an issue | `gh api 'repos/OWNER/REPO/issues/<n>/comments?per_page=100' --jq '.[].body' \| grep -o 'session_01[A-Za-z0-9]*'` |
+| Date of the label blocked | `gh api 'repos/OWNER/REPO/issues/<n>/events?per_page=100' --jq '[.[] \| select(.event == "labeled" and .label.name == "blocked")] \| last \| .created_at'` |
+
+## Releases
+
+The skill [`release`](../release/SKILL.md) uses these recipes. The tag workflow of the config
+creates the tag and the GitHub release. A cloud session cannot create them (HTTP 403).
+
+| Recipe | Command |
+| --- | --- |
+| Find the PR of a commit | `gh api repos/OWNER/REPO/commits/<sha>/pulls --jq '.[] \| [.number, .head.ref, .title] \| @tsv'` |
+| Read the runs of a workflow | `gh api 'repos/OWNER/REPO/actions/workflows/<file name>/runs?per_page=3' --jq '.workflow_runs[] \| [.id, .status, .conclusion, .html_url] \| @tsv'` |
+| Re-run the failed jobs of a run | `gh api -X POST repos/OWNER/REPO/actions/runs/<run id>/rerun-failed-jobs` |
+| Read a tag | `gh api repos/OWNER/REPO/git/ref/tags/v<version> --jq .object.sha` |
+| Read a release | `gh api repos/OWNER/REPO/releases/tags/v<version> --jq .html_url` |

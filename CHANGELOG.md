@@ -24,6 +24,23 @@ phase, PATCH needs no action.
 - `develop/recipes.md` with all `gh api` commands, and `.claude/workflow/config.md` with the
   facts of the repository.
 - The check `workflow` of `scripts/check.sh`.
+- The skill `sweep`: a report of the sessions, branches and issues that the workflow leaves
+  behind, in seven sections. It acts only after a yes of the developer for each section. Only the
+  developer starts it. `develop` step 1 shows its short report. Its commands are in
+  `develop/recipes.md`, section "Sweep".
+- The label `idea` for a placeholder spec in `.claude/workflow/config.md`.
+- The skill `retro`. It collects the gaps of a finished spec. It sorts each gap into a gap of the
+  workflow or a gap of the repository. After a yes of the developer, it files each workflow gap
+  as a `finding` issue in the package repository. Only the developer invokes it.
+- `.claude/workflow/config.md`: the key "Package repository". `develop/recipes.md`: the recipes
+  "Read the body of a PR", "List the PRs into a branch" and "List the PRs of a branch".
+- `scripts/check.sh`: the skills `release`, `sweep` and `retro` must have
+  `disable-model-invocation: true`, and the config must have the line "Package repository".
+- The skill `release` for a version release. Only the developer starts it.
+- The tag workflow `.github/workflows/release.yml`: it creates the tag `v<version>` and the
+  GitHub release on the merge of a branch `release/<version>`.
+- The release command `scripts/release.mjs`, the section "Release" of the config, and the
+  recipes of the section "Releases" in `develop/recipes.md`.
 - The skill `review`: in the mode "diff", one sub-agent checks the spec and one checks the
   standards. In the mode "lost changes", one sub-agent compares a merge commit with both parents.
   Each finding has an axis, `file:line`, a rule and "must" or "should". A "must" finding blocks
