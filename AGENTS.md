@@ -4,17 +4,12 @@ This repository is the package `agent-dev-workflow`: skills and scripts for a de
 with AI agents (spec, tickets, sessions away from keyboard, review, release). These rules apply
 to each agent that works in this repository.
 
-## State: bootstrap
-
-Until the release 1.0.0, the package builds itself with a seed copy of the skills in
-`.claude/skills/`. The seed comes from `b0r1sp/beancount-plugin` (commit 4e89738). Some files can
-still name paths of that repository. The tickets of the first spec repair these paths.
+## Facts of this repository
 
 - The facts of this repository are in `.claude/workflow/config.md`: owner/repo, check command,
   labels, standards, generated files. A skill reads a fact there.
 - The check command is `scripts/check.sh`. The CI runs the same command on each pull request.
-- A path of `beancount-plugin` in a skill that does not exist here: read the file in
-  `b0r1sp/beancount-plugin`, or skip the step and write the assumption into the PR.
+- The package builds itself with its own skills in `.claude/skills/`.
 
 ## Replies to the developer
 

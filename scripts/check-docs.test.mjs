@@ -92,14 +92,7 @@ describe('check 1: skills', () => {
     assert.match(checkSkills(root).errors[0], /1025 characters, the limit is 1024/);
   });
 
-  test('warns for a long description of a seed skill in the exception list', () => {
-    skill('develop', `name: develop\ndescription: ${'x'.repeat(1025)}`);
-    const { errors, warnings } = checkSkills(root, { develop: 'ticket #3' });
-    assert.deepEqual(errors, []);
-    assert.match(warnings[0], /until ticket #3/);
-  });
-
-  test('fails for a long description of develop after ticket #3', () => {
+  test('fails for a long description of develop', () => {
     skill('develop', `name: develop\ndescription: ${'x'.repeat(1025)}`);
     assert.match(checkSkills(root).errors[0], /develop\/SKILL\.md: "description" has 1025/);
   });
@@ -156,15 +149,16 @@ describe('check 2: links', () => {
     assert.deepEqual(errors, ['README.md:3: link target "missing.md" does not exist']);
   });
 
-  test('warns for a missing seed path of beancount-plugin', () => {
+  test('fails for a missing path of beancount-plugin in a skill', () => {
     write('.claude/skills/a/SKILL.md', '[s](../../../dev/language-standard.md)\n');
     const { errors, warnings } = checkLinks(root);
-    assert.deepEqual(errors, []);
-    assert.equal(warnings.length, 1);
-    assert.match(warnings[0], /^\.claude\/skills\/a\/SKILL\.md:1: .*until ticket #11/);
+    assert.deepEqual(warnings, []);
+    assert.deepEqual(errors, [
+      '.claude/skills/a/SKILL.md:1: link target "../../../dev/language-standard.md" does not exist',
+    ]);
   });
 
-  test('fails for a missing seed path outside the skills', () => {
+  test('fails for a missing path of beancount-plugin outside the skills', () => {
     write('README.md', '[s](dev/language-standard.md)\n');
     const { errors, warnings } = checkLinks(root);
     assert.deepEqual(warnings, []);
