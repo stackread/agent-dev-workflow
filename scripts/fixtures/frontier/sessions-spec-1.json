@@ -1,0 +1,6 @@
+[
+  { "ticket": 4, "session_id": "session_ticket4", "status": "idle", "last_push_at": "2026-12-19T12:50:00Z", "report": "merged" },
+  { "ticket": 5, "session_id": "local_ticket5", "status": "idle", "last_push_at": "2026-12-19T11:00:00Z", "environment": "desktop" },
+  { "ticket": 6, "session_id": "session_ticket6", "status": "idle", "last_push_at": "2026-12-19T12:00:00Z", "report": "blocked" },
+  { "ticket": 10, "session_id": "session_ticket10", "status": "working", "last_push_at": null }
+]
