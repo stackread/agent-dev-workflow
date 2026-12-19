@@ -256,18 +256,27 @@ The decisions of spec `b0r1sp/beancount-plugin#378`, the origin of this section.
 
 ## Resume
 
-After a resume or a compaction, find the facts first: the branch, the commits ahead of and behind
-`origin/main` and the spec branch, uncommitted or unpushed work, the state of the ticket and the
-spec, the workflow version. From ticket #9, `scripts/session-facts.sh` prints them.
+After a resume or a compaction, find the facts first. The `SessionStart` hook runs
+`session-facts.sh` and adds its lines to the context: `.claude/workflow/scripts/session-facts.sh`
+in a repository that uses the package, `scripts/session-facts.sh` in the package. Without these
+lines, run the script yourself. The section "Hook for resume" of the README of the package
+`agent-dev-workflow` describes the hook and the script.
+
+Go through the table from the top. Do each action whose fact is true. An action that ends the
+session ends the list.
 
 | Fact | Action |
 | --- | --- |
-| Branch `ticket/*` or `finding/*`, the ticket is open | Continue at the first step whose gate is not met. |
-| Uncommitted or unpushed work | Commit and push it as a work-in-progress commit first. |
-| The ticket PR is merged | Do the rest of step 10 (close, message), then end the session. |
+| `fact not available: <reason>` | Find the fact with `git` or a recipe of [`recipes.md`](recipes.md). Do not guess it. |
+| `uncommitted files` or `unpushed commits` above 0 | Commit and push the work as a work-in-progress commit first. |
+| `commits against origin/spec/…`: behind above 0, on `ticket/*` | Merge the spec branch before you continue: `git merge --no-edit origin/<spec branch>`. Run the check command. |
+| `commits against origin/main`: behind above 0, on `finding/*` or a fast-lane `ticket/*` | Merge `origin/main` before step F3. |
+| `PR of ticket/…`: merged | Do the rest of step 10 (close, label, message), then end the session. |
+| `ticket #<n>`: label `blocked` | The ticket waits for the developer. Do not continue it. End the session. |
+| `ticket #<n>` or `finding #<n>`: open | Continue at the first step whose gate is not met. |
 | Branch `spec/*`, this session is the coordinator | Run step 11. |
-| The spec PR is open | Continue at step 13. |
-| `VERSION` differs from the workflow version of the spec | Follow [`coordinate.md`](coordinate.md#version-of-the-workflow). |
+| `PR of spec/…`: open | Continue at step 13. |
+| `workflow version`: different | Coordinator: follow [`coordinate.md`](coordinate.md#version-of-the-workflow). A ticket session finishes on its start version ([`afk.md`](afk.md)). |
 
 ## Mistakes that agents often make
 

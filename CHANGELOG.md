@@ -24,6 +24,14 @@ phase, PATCH needs no action.
 - `develop/recipes.md` with all `gh api` commands, and `.claude/workflow/config.md` with the
   facts of the repository.
 - The check `workflow` of `scripts/check.sh`.
+- `scripts/update.sh vX.Y.Z`: copies the skills and the scripts of the package at a tag into a
+  repository, with `.claude/workflow/VERSION`, `.claude/workflow/checksums` and the
+  `SessionStart` hook. It keeps `.claude/workflow/config.md` and prints the changelog entries
+  between the old and the new version.
+- `scripts/check.mjs`: the copy check. It fails when a copied file differs from its checksum.
+- `scripts/session-facts.sh`: the facts of a session after a resume or a compaction, for the
+  `SessionStart` hook with the matcher `resume|compact`.
+- `develop`: the section "Resume" maps each fact of `session-facts.sh` to an action.
 
 ### Changed
 
