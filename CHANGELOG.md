@@ -53,6 +53,10 @@ phase, PATCH needs no action.
   GitHub release on the merge of a branch `release/<version>`.
 - The release command `scripts/release.mjs`, the section "Release" of the config, and the
   recipes of the section "Releases" in `develop/recipes.md`.
+- The skill `review`: in the mode "diff", one sub-agent checks the spec and one checks the
+  standards. In the mode "lost changes", one sub-agent compares a merge commit with both parents.
+  Each finding has an axis, `file:line`, a rule and "must" or "should". A "must" finding blocks
+  the merge.
 
 ### Changed
 
@@ -60,6 +64,9 @@ phase, PATCH needs no action.
   `b0r1sp/beancount-plugin`. A handed-over spec gets its ticket sessions from the fresh
   coordinator.
 - The description of `develop` has at most 1,024 characters. The seed exception for it is gone.
+- `develop` step 9 and the guard of step 14 start the skill `review`. `afk.md` and
+  `coordinate.md` do not repeat its instruction. `write-docs/review.md` is the docs list of the
+  standards sub-agent of `review`.
 - `feature-design` and `write-docs` read the paths of the standards, the catalogs, the UI, the
   docs and the changelog from the config. When the config names no language standard, the
   ASD-STE100 rules of `write-docs/developer-text.md` are the default.
