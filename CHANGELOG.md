@@ -24,6 +24,11 @@ phase, PATCH needs no action.
 - `develop/recipes.md` with all `gh api` commands, and `.claude/workflow/config.md` with the
   facts of the repository.
 - The check `workflow` of `scripts/check.sh`.
+- The skill `sweep`: a report of the sessions, branches and issues that the workflow leaves
+  behind, in seven sections. It acts only after a yes of the developer for each section. Only the
+  developer starts it. `develop` step 1 shows its short report. Its commands are in
+  `develop/recipes.md`, section "Sweep".
+- The label `idea` for a placeholder spec in `.claude/workflow/config.md`.
 - The skill `retro`. It collects the gaps of a finished spec. It sorts each gap into a gap of the
   workflow or a gap of the repository. After a yes of the developer, it files each workflow gap
   as a `finding` issue in the package repository. Only the developer invokes it.

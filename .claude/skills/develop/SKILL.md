@@ -30,12 +30,15 @@ Select the lane at step 1.
 
 ### 1. Classify
 
+Read [`sweep`](../sweep/SKILL.md#short-report) and run its short report. Do not start it as a
+skill. Show the short report. Act on nothing.
 Search the open issues with the labels `finding`, `spec` and `ticket` for the request (recipe
 "Search for duplicates"). On a match, follow [`spec.md`](spec.md#request-that-matches-an-open-issue-step-1).
 Read [`classify.md`](classify.md). Set the class K0 to K3. Compare the areas of the change with
 the section "Touches" of each open spec. Select the lane.
 
-**Gate:** the developer has the class, the reason, the lane, and each match or overlap.
+**Gate:** the developer has the short report, the class, the reason, the lane, and each match or
+overlap.
 
 ### 2. Grill or design
 
