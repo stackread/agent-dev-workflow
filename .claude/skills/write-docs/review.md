@@ -7,8 +7,9 @@ Go through each item for each changed text and for each text that the change mak
 each finding, give the file and the line, the item number, what is wrong and the repair. Report
 only findings that you can show in the diff or in the files.
 
-Items 1 to 8 are "must" rules. Repair each finding. Items 9 to 14 are "prefer" rules. In the
-skill `review`, they give "should" findings
+Items 1 to 8 are "must" rules. Repair each finding. Items 9 to 14 are "prefer" rules. In step 4
+of `write-docs`, repair the finding, or write the reason into the PR, section "Review findings".
+In the skill `review`, they give "should" findings
 ([Act on the findings](../review/SKILL.md#act-on-the-findings)).
 
 ## Must

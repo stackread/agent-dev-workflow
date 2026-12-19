@@ -42,8 +42,8 @@ mode "diff" in the same turn, so that they run in parallel. Wait for both result
    template lists. Skip a standard that the config gives as "none".
 3. Start the two sub-agents with the filled-in prompts ([Tools](#tools)).
 4. Merge the two lists into one list with the format of [Findings](#findings). When both
-   sub-agents report the same finding, keep one line. When the two lines differ in level, keep
-   the line with "must".
+   sub-agents report the same finding, keep one line. When one line has "must" and the other has
+   "should", keep the line with "must".
 5. Check each finding against the diff. Drop a finding that the diff does not show. Write the
    reason into the PR, section "Review findings".
 6. Act on the findings ([Act on the findings](#act-on-the-findings)).
