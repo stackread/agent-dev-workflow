@@ -116,9 +116,11 @@ the environment ([Tools](#tools)).
    `get_session`. Write the states as a JSON array into a file in the scratchpad. The header of
    the script lists the fields. Put in the value of `status_bucket` or `state` as it is. Set
    `report` for each report of a session, and `asked` after you asked the developer about it.
-2. Run `node scripts/frontier.mjs <spec-n> < <file>`. The variable `CLAUDE_CODE_REMOTE` of the
-   harness selects the cloud rules or the desktop rules. The script reads the tickets, the
-   blockers, the PRs and the branches. It starts and archives nothing.
+2. Run the script in the repository. In the package repository, run
+   `node scripts/frontier.mjs <spec-n> < <file>`. In a repository that uses the package, run
+   `node .claude/workflow/scripts/frontier.mjs <spec-n> < <file>`. The variable
+   `CLAUDE_CODE_REMOTE` of the harness selects the cloud rules or the desktop rules. The script
+   reads the tickets, the blockers, the PRs and the branches. It starts and archives nothing.
 3. Execute each action of the output, in its order. Each action has a `reason`. Then do items 4
    to 6.
    - `start`: start a session with the `title`, the `prompt` and the `branch` of the action

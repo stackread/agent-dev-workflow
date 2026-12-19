@@ -44,6 +44,9 @@ phase, PATCH needs no action.
 - `scripts/frontier.mjs`: decides the next actions of step 11 for a spec (`start`, `archive`,
   `archive_by_hand`, `ask_developer`, `open_spec_pr`, `wait`). The coordinator gives it the
   states of the sessions as JSON and executes the actions. (#10)
+- `scripts/frontier.mjs` also runs as the copy `.claude/workflow/scripts/frontier.mjs` in a
+  repository that uses the package. It finds the root of the repository with
+  `git rev-parse --show-toplevel` in the working directory, or takes `--root <dir>`. (#23)
 - The skill `sweep`: a report of the sessions, branches and issues that the workflow leaves
   behind, in seven sections. It acts only after a yes of the developer for each section. Only the
   developer starts it. `develop` step 1 shows its short report. Its commands are in
