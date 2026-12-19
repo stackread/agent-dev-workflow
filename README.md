@@ -20,7 +20,7 @@ with a command: they have `disable-model-invocation: true`.
 
 | Skill | Use | Who starts it |
 | --- | --- | --- |
-| [`develop`](.claude/skills/develop/SKILL.md) | The workflow for each change: spec and tickets, one session for each ticket, review of the spec PR, merge. Also the fast lane, the finding fix, the coordinator and the resume. | The model, on each request for a change. |
+| [`develop`](.claude/skills/develop/SKILL.md) | The workflow for each change: spec and tickets, one session for each ticket, review of the spec PR, merge. It also holds the fast lane, the finding fix, the coordinator and the resume. | The model, on each request for a change. |
 | [`grilling`](.claude/skills/grilling/SKILL.md) | Asks the developer in rounds about the open decisions, until both have the same understanding. | The model, from `develop` and `feature-design`, or on "grill me". |
 | [`feature-design`](.claude/skills/feature-design/SKILL.md) | The design phase of a change of UI class K1, K2 or K3: research, plan, grilling, prototype, review, ADR. | The model, from step 2 of `develop`. |
 | [`write-docs`](.claude/skills/write-docs/SKILL.md) | Writes and reviews documentation for end users or developers. | The model, on a docs request and from step 8 of `develop`. |
@@ -36,16 +36,18 @@ facts of the repository there, not from a literal path. The file holds only fact
 `update.sh` never writes it. Use the file of this repository as the example:
 [`.claude/workflow/config.md`](.claude/workflow/config.md).
 
-| Section | Keys |
+| Section | Facts |
 | --- | --- |
-| Repository | Owner/repo, default branch, commit author, package repository. |
-| Check command | The check command, the check command on the spec branch, the hosts of a local session, the parts of the check command. |
-| Labels | A table of the labels `spec`, `ticket`, `ready-for-agent`, `blocked`, `finding` and `idea`, with color and meaning. |
-| Standards | Design standard, language standard, UI checker, pattern catalog, reference catalog, research folder. |
-| Surfaces of the end user | The surfaces, UI source, demo data, dev server, screenshot tool. |
+| Repository | The GitHub repository, its branch and commit author, and the package repository. |
+| Check command | The check command and where it runs. |
+| Labels | The labels of the workflow on GitHub. |
+| Standards | The standards and the catalogs that the skills load. |
+| Surfaces of the end user | The surfaces of the end user and the tools for a prototype. |
 | Generated files | The files that only the version release builds and commits. |
-| Release | Release command, tag workflow, release branch. |
-| Docs | End-user docs and their folder, docs site navigation, developer docs, entry for developers, changelog and its fragments, docs check, workflow version, diagram of the workflow, ADR folder, run folder of `feature-design`. |
+| Release | The release command, the tag workflow and the release branch. |
+| Docs | The homes of the docs, the changelog and the workflow version. |
+
+The keys of each section are in the config of this repository.
 
 Keep each section and each key. Write "none" for a key that the repository does not have. The
 copy check does not check the config. In this repository, the check `workflow` of
@@ -172,7 +174,7 @@ are for the package repository only.
 
 ## Licence
 
-The package has the MIT licence: [`LICENSE`](LICENSE). Parts of the skills `grilling`,
-`write-docs` and `feature-design` are adapted from the skills of Matt Pocock
-(`github.com/mattpocock/skills`, MIT licence). Each adapted file names its source. `LICENSE` holds
+The package has the MIT licence: [`LICENSE`](LICENSE). The skills `grilling`, `write-docs` and
+`feature-design` adapt parts of the skills of Matt Pocock (`github.com/mattpocock/skills`, MIT
+licence). Each adapted file names its source. `LICENSE` holds
 the notice and the licence of the original.

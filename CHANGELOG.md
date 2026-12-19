@@ -6,8 +6,6 @@ phase, PATCH needs no action.
 
 ## Unreleased
 
-The tickets #2 to #11 of spec #1 build version 1.0.0. Each entry names its ticket.
-
 ### Added
 
 - The check command `scripts/check.sh` and the CI. (#2)
@@ -87,7 +85,8 @@ The tickets #2 to #11 of spec #1 build version 1.0.0. Each entry names its ticke
 
 ### Removed
 
-- The state "bootstrap". `AGENTS.md` has no section "State: bootstrap" any more. (#11)
+- The state "bootstrap" and its section in `AGENTS.md`. The package builds itself with its own
+  skills in `.claude/skills/`. (#11)
 - The seed exceptions of `scripts/check-docs.mjs`. A link to a missing file in a skill fails the
   check `links`, also for a path of `b0r1sp/beancount-plugin`. (#11)
 
