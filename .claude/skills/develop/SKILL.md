@@ -40,7 +40,7 @@ the section "Touches" of each open spec. Select the lane.
 ### 2. Grill or design
 
 - K1, K2, K3: start the skill [`feature-design`](../feature-design/SKILL.md) at its step 2.
-- K0: grill the developer with [`grilling.md`](grilling.md).
+- K0: start the skill [`grilling`](../grilling/SKILL.md).
 
 **Gate:** the developer confirms the shared understanding. For K1 to K3, the gate of step 8 of
 `feature-design` is met.
