@@ -74,3 +74,16 @@ These recipes use `git`, not the REST API. They are here so that each step file 
 | Last push of a branch | `git fetch origin <branch>`, then `git log -1 --format=%cI origin/<branch>` |
 | Find the commits on `main` for a ticket | `git fetch origin main`, then `git log --oneline --since=<creation date of the spec> origin/main -- <paths of the ticket>` |
 | Delete a branch on GitHub | `git push origin --delete <branch>` |
+
+## Releases
+
+The skill [`release`](../release/SKILL.md) uses these recipes. The tag workflow of the config
+creates the tag and the GitHub release. A cloud session cannot create them (HTTP 403).
+
+| Recipe | Command |
+| --- | --- |
+| Find the PR of a commit | `gh api repos/OWNER/REPO/commits/<sha>/pulls --jq '.[] \| [.number, .head.ref, .title] \| @tsv'` |
+| Read the runs of a workflow | `gh api 'repos/OWNER/REPO/actions/workflows/<file name>/runs?per_page=3' --jq '.workflow_runs[] \| [.id, .status, .conclusion, .html_url] \| @tsv'` |
+| Re-run the failed jobs of a run | `gh api -X POST repos/OWNER/REPO/actions/runs/<run id>/rerun-failed-jobs` |
+| Read a tag | `gh api repos/OWNER/REPO/git/ref/tags/v<version> --jq .object.sha` |
+| Read a release | `gh api repos/OWNER/REPO/releases/tags/v<version> --jq .html_url` |

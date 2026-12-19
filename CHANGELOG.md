@@ -31,6 +31,11 @@ phase, PATCH needs no action.
   "Read the body of a PR", "List the PRs into a branch" and "List the PRs of a branch".
 - `scripts/check.sh`: the skills `release`, `sweep` and `retro` must have
   `disable-model-invocation: true`, and the config must have the line "Package repository".
+- The skill `release` for a version release. Only the developer starts it.
+- The tag workflow `.github/workflows/release.yml`: it creates the tag `v<version>` and the
+  GitHub release on the merge of a branch `release/<version>`.
+- The release command `scripts/release.mjs`, the section "Release" of the config, and the
+  recipes of the section "Releases" in `develop/recipes.md`.
 
 ### Changed
 
