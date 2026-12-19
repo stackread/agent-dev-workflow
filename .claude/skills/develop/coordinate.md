@@ -113,19 +113,14 @@ Run these steps for each message of a ticket session, for each `<child-session-e
 the environment ([Tools](#tools)).
 
 1. Read the state of each ticket session of this spec that this coordinator started, with
-   `get_session`. Write the states as a JSON array into a file in the scratchpad. One object for
-   each session:
-   - `ticket`: the number of the ticket; `session_id`: the ID of the session.
-   - `status`: `working`, `idle`, `failed`, `needs_input` or `archived`.
-   - `last_push_at`: the time of the last push, or `null`. With `null`, the script reads the
-     ticket branch.
-   - `report`: `merged` or `blocked` when the session sent this report, else leave it out.
-   - `environment`: `cloud` or `desktop`, when the session runs in the other environment than
-     the coordinator.
+   `get_session`. Write the states as a JSON array into a file in the scratchpad. The header of
+   the script lists the fields. Put in the value of `status_bucket` or `state` as it is. Set
+   `report` for each report of a session, and `asked` after you asked the developer about it.
 2. Run `node scripts/frontier.mjs <spec-n> < <file>`. The variable `CLAUDE_CODE_REMOTE` of the
    harness selects the cloud rules or the desktop rules. The script reads the tickets, the
    blockers, the PRs and the branches. It starts and archives nothing.
-3. Execute each action of the output, in its order. Each action has a `reason`.
+3. Execute each action of the output, in its order. Each action has a `reason`. Then do items 4
+   to 6.
    - `start`: start a session with the `title`, the `prompt` and the `branch` of the action
      ([Start a ticket session](#start-a-ticket-session)).
    - `archive`: archive the session `session_id` (tool "Archive a session" of [Tools](#tools)).
@@ -133,9 +128,10 @@ the environment ([Tools](#tools)).
    - `archive_by_hand`: the session runs in the other environment. Tell the developer to archive
      it, with its ID and the reason.
    - `ask_developer`: ask the developer whether to continue the ticket in a new session. Do not
-     start a second session for the ticket without the answer.
+     start a second session for the ticket without the answer. On a yes, archive the old
+     session. The next run of the script gives `start` for the ticket.
    - `open_spec_pr`: go to step 12.
-   - `wait`: do items 4 to 6. The reason tells what each open ticket waits for.
+   - `wait`: nothing to start. The reason tells what each open ticket waits for.
 4. For each ticket session that stopped, read its state with `get_session`. The fields below
    are the fields of the cloud sessions. In the Claude desktop app, a stop shows as `state`
    `failed`, `needs_input`, or `idle` without a report. It is a stop at a limit only when the
@@ -156,13 +152,13 @@ the environment ([Tools](#tools)).
    `send_message`. Name the merged ticket and its PR.
 6. If the output has no `open_spec_pr`, decide on the next check-in with the field
    `check_in_minutes` of the output.
-   - A number (cloud only, while a ticket session runs or starts): on a check-in turn, or when
-     no check-in is scheduled, schedule the next check-in with `send_later`, after that number
-     of minutes.
+   - A number: a ticket session runs or starts in the cloud. Schedule the next check-in with
+     `send_later`, after that number of minutes. Do this on a check-in turn, or when no check-in
+     is scheduled.
    - `null` in the Claude desktop app: schedule no check-in. The next `<side-sessions-event>` or
      the next message of the developer starts step 11 again.
-   - `null` in a cloud session: no ticket session runs. Tell the developer the reason of the
-     action `wait`. The next message of the developer starts step 11 again.
+   - `null` in a cloud session: no ticket session runs. Tell the developer the reasons of the
+     actions `wait` and `ask_developer`. The next message of the developer starts step 11 again.
 
    Then end the turn.
 

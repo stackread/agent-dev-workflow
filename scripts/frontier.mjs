@@ -10,19 +10,26 @@
 //   stdin             The states of the sessions as JSON, from the coordinator:
 //                     [{ "ticket": 10, "session_id": "session_…", "status": "working",
 //                        "last_push_at": "2026-12-19T10:00:00Z" }]
+//                     "status" is the value of get_session as it is: "status_bucket" of a cloud
+//                     session or "state" of a desktop session. Only "working" means "runs".
+//                     "archived" means: the session is archived. "last_push_at" can be null: then
+//                     the script reads the ticket branch with git.
 //                     Optional fields of a session: "environment" ("cloud" or "desktop", default:
 //                     the environment of the coordinator), "report" ("merged" or "blocked": the
-//                     session sent this report), "started_at" (ISO time). "status" is "working",
-//                     "idle", "failed", "needs_input" or "archived". Empty stdin is [].
+//                     session sent this report), "started_at" (ISO time, used when the branch has
+//                     no push), "asked" (true: the developer has the question of ask_developer
+//                     already). Empty stdin is [].
 //   --fixture <file>  Read the data of GitHub and git from a JSON file, not from the network.
 //   --now <ISO time>  The current time. Default: the clock.
 //   CLAUDE_CODE_REMOTE=true selects the cloud rules. Otherwise the desktop rules apply.
 //
 // Output: JSON on stdout with the field "actions". Each action has "action" and "reason":
-//   start            A released ticket without an open blocker and without a session.
+//   start            A released ticket with a start prompt, without an open blocker and without a
+//                    session that is not archived.
 //   archive          A session of a ticket that is closed, with its PR merged into the spec branch.
 //   archive_by_hand  The same, for a session of the other environment. The developer archives it.
-//   ask_developer    A session without a report and without a push for more than 2 hours.
+//   ask_developer    A local session (environment "desktop") without a report, without "asked",
+//                    and without a push for more than 2 hours (R5-Q2).
 //   open_spec_pr     All tickets are closed and merged, and no spec PR is open (step 12).
 //   wait             No start, ask_developer or open_spec_pr. The reason names what each open
 //                    ticket waits for. It can follow an archive action.
@@ -171,7 +178,7 @@ export function decide(world, sessions, { environment, now }) {
       actions.push({ action, ticket: ticket.number, session_id: session.session_id, environment: env, reason });
       continue;
     }
-    if (session.report || pr?.merged_at) continue;
+    if (env !== 'desktop' || session.report || session.asked || pr?.merged_at) continue;
     const branch = startPromptOf(ticket, coordinator).branch;
     const lastPush = session.last_push_at ?? world.branches?.[branch] ?? null;
     const reference = lastPush ?? session.started_at ?? null;
@@ -189,7 +196,9 @@ export function decide(world, sessions, { environment, now }) {
     }
   }
 
-  const withSession = new Set(sessions.map((session) => session.ticket));
+  const withSession = new Set(
+    sessions.filter((session) => session.status !== 'archived').map((session) => session.ticket),
+  );
   for (const ticket of tickets) {
     if (ticket.state === 'closed') {
       const { pr, done } = info.get(ticket.number);
@@ -215,6 +224,10 @@ export function decide(world, sessions, { environment, now }) {
       continue;
     }
     const { prompt, branch } = startPromptOf(ticket, coordinator);
+    if (prompt === null) {
+      waits.push(`#${ticket.number} has no section "Start prompt" with a code block`);
+      continue;
+    }
     actions.push({
       action: 'start',
       ticket: ticket.number,

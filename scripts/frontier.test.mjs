@@ -146,9 +146,36 @@ describe('decide', () => {
     assert.match(result.actions[0].reason, /#2 waits for the developer/);
   });
 
-  test('starts no second session for a ticket with a session, also an archived one', () => {
-    const result = decide(world([ticket(1)]), [{ ticket: 1, session_id: 's1', status: 'archived' }], cloud);
+  test('starts no second session for a ticket with a session, but a new one after an archived one', () => {
+    const running = decide(world([ticket(1)]), [{ ticket: 1, session_id: 's1', status: 'idle' }], cloud);
+    assert.deepEqual(kinds(running), ['wait']);
+    const archived = decide(world([ticket(1)]), [{ ticket: 1, session_id: 's1', status: 'archived' }], cloud);
+    assert.deepEqual(kinds(archived), ['start #1']);
+  });
+
+  test('starts no ticket without a start prompt', () => {
+    const bare = { ...ticket(1), body: '## Blocked by\n\n- none\n' };
+    const result = decide(world([bare]), [], cloud);
     assert.deepEqual(kinds(result), ['wait']);
+    assert.match(result.actions[0].reason, /#1 has no section "Start prompt"/);
+  });
+
+  test('asks nothing for a cloud session or a session that the developer has the question for', () => {
+    const cloudSession = decide(world([ticket(1)]), [
+      { ticket: 1, session_id: 's1', status: 'idle', last_push_at: hoursAgo(5) },
+    ], cloud);
+    assert.deepEqual(kinds(cloudSession), ['wait']);
+    const asked = decide(world([ticket(1)]), [
+      { ticket: 1, session_id: 'local1', status: 'idle', last_push_at: hoursAgo(5), asked: true },
+    ], desktop);
+    assert.deepEqual(kinds(asked), ['wait']);
+  });
+
+  test('asks for a local session also when the coordinator runs in the cloud', () => {
+    const result = decide(world([ticket(1)]), [
+      { ticket: 1, session_id: 'local1', status: 'idle', last_push_at: hoursAgo(3), environment: 'desktop' },
+    ], cloud);
+    assert.deepEqual(kinds(result), ['ask_developer #1']);
   });
 
   test('gives archive_by_hand for a session of the other environment', () => {
@@ -187,11 +214,11 @@ describe('decide', () => {
   test('takes the last push from git when the session gives none, else the start time', () => {
     const fromGit = decide(world([ticket(1)], [], { branches: { 'ticket/1-slug': hoursAgo(4) } }), [
       { ticket: 1, session_id: 's1', status: 'working', last_push_at: null },
-    ], cloud);
+    ], desktop);
     assert.deepEqual(kinds(fromGit), ['ask_developer #1']);
     const fromStart = decide(world([ticket(1)]), [
       { ticket: 1, session_id: 's1', status: 'working', started_at: hoursAgo(2.5) },
-    ], cloud);
+    ], desktop);
     assert.deepEqual(kinds(fromStart), ['ask_developer #1']);
     assert.match(fromStart.actions[0].reason, /without a push/);
   });

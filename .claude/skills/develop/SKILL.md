@@ -135,9 +135,9 @@ into the spec branch, the ticket is closed, the coordinator has the message. Or 
 Run step 11 on each message of a ticket session, session event, message of the developer and
 check-in ([`coordinate.md`](coordinate.md#coordinate-step-11)):
 
-1. Check the merges and archive the finished sessions.
-2. Start the tickets that are now unblocked.
-3. Ask the developer about a ticket session without a push for 2 hours.
+1. Run `scripts/frontier.mjs` with the states of the sessions.
+2. Execute its actions: start, archive, ask the developer, open the spec PR, or wait.
+3. Handle the stopped sessions and schedule the next check-in.
 
 **Gate:** each ticket is closed and merged into the spec branch. Each ticket session is archived.
 

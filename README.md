@@ -9,12 +9,12 @@ State: bootstrap (version 0.1.0). The skills in `.claude/skills/` are a seed cop
 
 Run `scripts/check.sh` before each commit.
 
+The working rules for agents are in [`AGENTS.md`](AGENTS.md). The changes are in
+[`CHANGELOG.md`](CHANGELOG.md). The licence is in [`LICENSE`](LICENSE).
+
 ## Scripts
 
 | Script | Use |
 | --- | --- |
 | `scripts/check.sh` | The check command. The CI runs it on each pull request. |
 | `scripts/frontier.mjs` | Step 11 of `develop`: decides the next actions of the coordinator for a spec. The header of the script describes the input and the output. |
-
-The working rules for agents are in [`AGENTS.md`](AGENTS.md). The changes are in
-[`CHANGELOG.md`](CHANGELOG.md). The licence is in [`LICENSE`](LICENSE).
