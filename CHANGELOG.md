@@ -33,6 +33,9 @@ phase, PATCH needs no action.
   catalog, reference catalog, research folder, UI source, demo data, dev server, screenshot tool,
   end-user docs folder, docs site navigation, entry for developers, changelog fragments and their
   format, docs check.
+- `scripts/frontier.mjs`: decides the next actions of step 11 for a spec (`start`, `archive`,
+  `archive_by_hand`, `ask_developer`, `open_spec_pr`, `wait`). The coordinator gives it the
+  states of the sessions as JSON and executes the actions.
 - The skill `sweep`: a report of the sessions, branches and issues that the workflow leaves
   behind, in seven sections. It acts only after a yes of the developer for each section. Only the
   developer starts it. `develop` step 1 shows its short report. Its commands are in
@@ -59,7 +62,9 @@ phase, PATCH needs no action.
 - The description of `develop` has at most 1,024 characters. The seed exception for it is gone.
 - `feature-design` and `write-docs` read the paths of the standards, the catalogs, the UI, the
   docs and the changelog from the config. When the config names no language standard, the
-  ASD-STE100 rules of `AGENTS.md` are the default.
+  ASD-STE100 rules of `write-docs/developer-text.md` are the default.
+- `develop/coordinate.md` step 11 runs `scripts/frontier.mjs` and executes its actions, instead
+  of the checks by hand.
 
 ## 0.1.0 - 2026-12-19
 

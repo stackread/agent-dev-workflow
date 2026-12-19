@@ -1,0 +1,98 @@
+{
+  "spec": {
+    "number": 1,
+    "body": "# Spec: Version 1.0.0 of the package agent-dev-workflow\n\n## Tickets\n\n- Spec branch: `spec/1-package-version-1-0-0`\n- Coordinator session: `session_coordinator`\n"
+  },
+  "tickets": [
+    {
+      "number": 2,
+      "title": "Add the check command and the CI",
+      "state": "closed",
+      "state_reason": "completed",
+      "labels": [{ "name": "ticket" }],
+      "body": "## Blocked by\n\n- none\n"
+    },
+    {
+      "number": 3,
+      "title": "Restructure the develop core",
+      "state": "closed",
+      "state_reason": "completed",
+      "labels": [{ "name": "ticket" }],
+      "body": "## Blocked by\n\n- #2\n"
+    },
+    {
+      "number": 4,
+      "title": "Make grilling, feature-design and write-docs package skills",
+      "state": "closed",
+      "state_reason": "completed",
+      "labels": [{ "name": "ticket" }],
+      "body": "## Blocked by\n\n- #3\n"
+    },
+    {
+      "number": 5,
+      "title": "Add the skill review",
+      "state": "open",
+      "state_reason": null,
+      "labels": [{ "name": "ticket" }, { "name": "ready-for-agent" }],
+      "body": "## Blocked by\n\n- #3\n\n## Start prompt\n\n```\nSetze Ticket #5 von b0r1sp/agent-dev-workflow mit dem Skill develop um, Phase B (afk.md).\nSpec-Branch: spec/1-package-version-1-0-0. Koordinator-Session: <session-id>.\nTicket-Branch: ticket/5-skill-review. Arbeite auf diesem Branch, auch wenn die Session einen anderen Branch nennt.\n```\n"
+    },
+    {
+      "number": 6,
+      "title": "Add the skill release with a tag workflow",
+      "state": "open",
+      "state_reason": null,
+      "labels": [{ "name": "ticket" }, { "name": "blocked" }],
+      "body": "## Blocked by\n\n- #3\n"
+    },
+    {
+      "number": 10,
+      "title": "Add frontier.mjs for the coordinator",
+      "state": "open",
+      "state_reason": null,
+      "labels": [{ "name": "ticket" }, { "name": "ready-for-agent" }],
+      "body": "## Blocked by\n\n- #3\n\n## Start prompt\n\n```\nSetze Ticket #10 von b0r1sp/agent-dev-workflow mit dem Skill develop um, Phase B (afk.md).\nSpec-Branch: spec/1-package-version-1-0-0. Koordinator-Session: <session-id>.\nTicket-Branch: ticket/10-frontier-script. Arbeite auf diesem Branch, auch wenn die Session einen anderen Branch nennt.\n```\n"
+    },
+    {
+      "number": 11,
+      "title": "Release version 1.0.0",
+      "state": "open",
+      "state_reason": null,
+      "labels": [{ "name": "ticket" }, { "name": "ready-for-agent" }],
+      "body": "## Blocked by\n\n- #4, #5, #6, #10\n- Spec `b0r1sp/beancount-plugin#336` (not a blocker)\n\n## Start prompt\n\n```\nSetze Ticket #11 von b0r1sp/agent-dev-workflow mit dem Skill develop um, Phase B (afk.md).\nSpec-Branch: spec/1-package-version-1-0-0. Koordinator-Session: <session-id>.\n```\n"
+    }
+  ],
+  "issues": {},
+  "pulls": [
+    {
+      "number": 12,
+      "html_url": "https://github.com/b0r1sp/agent-dev-workflow/pull/12",
+      "state": "closed",
+      "merged_at": "2026-12-19T08:00:00Z",
+      "head": { "ref": "ticket/2-check-command-ci" },
+      "base": { "ref": "spec/1-package-version-1-0-0" },
+      "body": "Closes #2"
+    },
+    {
+      "number": 14,
+      "html_url": "https://github.com/b0r1sp/agent-dev-workflow/pull/14",
+      "state": "closed",
+      "merged_at": "2026-12-19T10:00:00Z",
+      "head": { "ref": "ticket/3-develop-core" },
+      "base": { "ref": "spec/1-package-version-1-0-0" },
+      "body": "Closes #3"
+    },
+    {
+      "number": 15,
+      "html_url": "https://github.com/b0r1sp/agent-dev-workflow/pull/15",
+      "state": "closed",
+      "merged_at": "2026-12-19T13:00:00Z",
+      "head": { "ref": "ticket/4-package-skills" },
+      "base": { "ref": "spec/1-package-version-1-0-0" },
+      "body": "Closes #4"
+    }
+  ],
+  "branches": {
+    "ticket/10-frontier-script": "2026-12-19T14:30:00Z"
+  },
+  "spec_pr": null
+}
