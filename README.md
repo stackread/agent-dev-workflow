@@ -9,6 +9,9 @@ State: bootstrap (version 0.1.0). The skills in `.claude/skills/` are a seed cop
 
 Run `scripts/check.sh` before each commit.
 
+The working rules for agents are in [`AGENTS.md`](AGENTS.md). The changes are in
+[`CHANGELOG.md`](CHANGELOG.md). The licence is in [`LICENSE`](LICENSE).
+
 ## Make a release
 
 Only the developer starts a version release. The skill
@@ -24,5 +27,10 @@ Only the developer starts a version release. The skill
 The release command and the tag workflow are in the section "Release" of
 [`.claude/workflow/config.md`](.claude/workflow/config.md).
 
-The working rules for agents are in [`AGENTS.md`](AGENTS.md). The changes are in
-[`CHANGELOG.md`](CHANGELOG.md). The licence is in [`LICENSE`](LICENSE).
+## Scripts
+
+| Script | Use |
+| --- | --- |
+| `scripts/check.sh` | The check command. The CI runs it on each pull request. |
+| `scripts/release.mjs` | The release command of the skill `release`. It prepares a version release in the working tree. |
+| `scripts/frontier.mjs` | Step 11 of `develop`: decides the next actions of the coordinator for a spec. The header of the script describes the input and the output. |
