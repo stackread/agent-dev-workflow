@@ -87,3 +87,16 @@ and so on, until a page is empty. Do not use `--paginate`: it can stop after the
 | List the open issues with a label | `gh api 'repos/OWNER/REPO/issues?labels=<label>&state=open&per_page=100&page=<page>' --jq '.[] \| select(.pull_request \| not) \| [.number, .created_at, (.labels \| map(.name) \| join(",")), .title] \| @tsv'`. Labels: `ready-for-agent`, `blocked`, `spec`, `idea`, `finding`. |
 | Find the session IDs of an issue | `gh api 'repos/OWNER/REPO/issues/<n>/comments?per_page=100' --jq '.[].body' \| grep -o 'session_01[A-Za-z0-9]*'` |
 | Date of the label blocked | `gh api 'repos/OWNER/REPO/issues/<n>/events?per_page=100' --jq '[.[] \| select(.event == "labeled" and .label.name == "blocked")] \| last \| .created_at'` |
+
+## Releases
+
+The skill [`release`](../release/SKILL.md) uses these recipes. The tag workflow of the config
+creates the tag and the GitHub release. A cloud session cannot create them (HTTP 403).
+
+| Recipe | Command |
+| --- | --- |
+| Find the PR of a commit | `gh api repos/OWNER/REPO/commits/<sha>/pulls --jq '.[] \| [.number, .head.ref, .title] \| @tsv'` |
+| Read the runs of a workflow | `gh api 'repos/OWNER/REPO/actions/workflows/<file name>/runs?per_page=3' --jq '.workflow_runs[] \| [.id, .status, .conclusion, .html_url] \| @tsv'` |
+| Re-run the failed jobs of a run | `gh api -X POST repos/OWNER/REPO/actions/runs/<run id>/rerun-failed-jobs` |
+| Read a tag | `gh api repos/OWNER/REPO/git/ref/tags/v<version> --jq .object.sha` |
+| Read a release | `gh api repos/OWNER/REPO/releases/tags/v<version> --jq .html_url` |

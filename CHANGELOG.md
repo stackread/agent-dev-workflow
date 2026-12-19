@@ -29,6 +29,11 @@ phase, PATCH needs no action.
   developer starts it. `develop` step 1 shows its short report. Its commands are in
   `develop/recipes.md`, section "Sweep".
 - The label `idea` for a placeholder spec in `.claude/workflow/config.md`.
+- The skill `release` for a version release. Only the developer starts it.
+- The tag workflow `.github/workflows/release.yml`: it creates the tag `v<version>` and the
+  GitHub release on the merge of a branch `release/<version>`.
+- The release command `scripts/release.mjs`, the section "Release" of the config, and the
+  recipes of the section "Releases" in `develop/recipes.md`.
 
 ### Changed
 

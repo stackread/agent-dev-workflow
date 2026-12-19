@@ -43,6 +43,14 @@ the package changes only this file (R2-Q2 of spec #1).
 - none. A spec branch does not commit a generated file of this list. The version release (skill
   `release`) builds and commits them (R3-Q6 of spec #1).
 
+## Release
+
+- Release command: `node scripts/release.mjs <version>`. It writes `VERSION` and moves
+  "Unreleased" of the changelog into `## <version> - <date>`. It prints the new section.
+- Tag workflow: `.github/workflows/release.yml`. On the merge of `release/<version>` into the
+  default branch, it creates the tag `v<version>` and the GitHub release.
+- Release branch: `release/<version>`
+
 ## Docs
 
 - End-user docs: `README.md`
