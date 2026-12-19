@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Checks of the package agent-dev-workflow: skills, links, version.
-// scripts/check.sh calls this script. It uses no npm dependency.
+// Checks 1 (skills), 2 (links) and 4 (version) of scripts/check.sh. The header of check.sh
+// describes them. This script uses no npm dependency.
 //
 // Usage: node scripts/check-docs.mjs [--root <dir>] [skills] [links] [version]
 // Without a check name, it runs all checks. For each check, it prints the problems and one line
@@ -39,11 +39,12 @@ function rel(root, file) {
 }
 
 // Reads the frontmatter between the first two lines "---". Returns null when there is none.
-// Supports "key: value", quoted values and block values ("key: >" or "key: |").
+// Supports "key: value", values that continue on indented lines, quoted values and block values
+// ("key: >" or "key: |").
 export function parseFrontmatter(text) {
   const lines = text.replace(/\r\n/g, '\n').split('\n');
   if (lines[0].trim() !== '---') return null;
-  const end = lines.indexOf('---', 1);
+  const end = lines.findIndex((line, k) => k > 0 && line.trim() === '---');
   if (end === -1) return null;
   const data = {};
   let i = 1;
@@ -51,16 +52,19 @@ export function parseFrontmatter(text) {
     const match = /^([A-Za-z0-9_-]+):\s*(.*)$/.exec(lines[i]);
     i += 1;
     if (!match) continue;
-    let value = match[2].trim();
-    if (/^[>|][+-]?$/.test(value)) {
-      const block = [];
-      while (i < end && (/^\s+\S/.test(lines[i]) || lines[i].trim() === '')) {
-        block.push(lines[i].trim());
-        i += 1;
-      }
-      value = value.startsWith('>') ? block.filter(Boolean).join(' ') : block.join('\n').trim();
-    } else if (/^(['"]).*\1$/.test(value)) {
-      value = value.slice(1, -1);
+    const head = match[2].trim();
+    const block = [];
+    while (i < end && (/^\s+\S/.test(lines[i]) || lines[i].trim() === '')) {
+      block.push(lines[i].trim());
+      i += 1;
+    }
+    let value;
+    if (/^[>|][+-]?$/.test(head)) {
+      value = head.startsWith('>') ? block.filter(Boolean).join(' ') : block.join('\n').trim();
+    } else {
+      // A plain or quoted value. Its indented continuation lines fold into one line.
+      value = [head, ...block].filter(Boolean).join(' ');
+      if (/^(['"])[\s\S]*\1$/.test(value)) value = value.slice(1, -1);
     }
     data[match[1]] = value;
   }
@@ -106,17 +110,25 @@ export function checkSkills(root, seedLongDescriptions = SEED_LONG_DESCRIPTIONS)
 
 // Returns the relative link targets of a Markdown text with their line numbers. It ignores
 // fenced code blocks, inline code, URLs with a scheme, links to an anchor of the same file and
-// placeholders of templates ("<page>").
+// placeholders of templates ("<page>"). Limits: it reads links in indented code blocks and in
+// HTML comments, and a target with parentheses ends at the first ")".
 export function findLinks(text) {
   const links = [];
   const lines = text.replace(/\r\n/g, '\n').split('\n');
   let fence = null;
   lines.forEach((raw, index) => {
-    const fenceMatch = /^\s*(`{3,}|~{3,})/.exec(raw);
+    const fenceMatch = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(raw);
     if (fenceMatch) {
-      if (fence === null) fence = fenceMatch[1][0];
-      else if (fenceMatch[1][0] === fence) fence = null;
-      return;
+      const marker = fenceMatch[1];
+      if (fence === null) {
+        fence = marker;
+        return;
+      }
+      // A closing fence uses the same character, is at least as long and has no info string.
+      if (marker[0] === fence[0] && marker.length >= fence.length && fenceMatch[2].trim() === '') {
+        fence = null;
+        return;
+      }
     }
     if (fence !== null) return;
     const line = raw.replace(/(`+)[^`]*?\1/g, '');
@@ -198,7 +210,13 @@ export const CHECKS = { skills: checkSkills, links: checkLinks, version: checkVe
 export function run(root, names, log = console.log) {
   let failed = false;
   for (const name of names) {
-    const { errors, warnings } = CHECKS[name](root);
+    let result;
+    try {
+      result = CHECKS[name](root);
+    } catch (error) {
+      result = { errors: [`the check stopped: ${error.message}`], warnings: [] };
+    }
+    const { errors, warnings } = result;
     for (const warning of warnings) log(`   warning: ${warning}`);
     for (const error of errors) log(`   error: ${error}`);
     log(`-- ${name}: ${errors.length === 0 ? 'pass' : 'FAIL'}`);

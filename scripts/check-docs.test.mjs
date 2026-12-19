@@ -39,6 +39,17 @@ describe('parseFrontmatter', () => {
     assert.deepEqual(data, { name: 'a', description: 'b c', other: 'd e' });
   });
 
+  test('folds a plain value that continues on indented lines', () => {
+    const data = parseFrontmatter('---\nname: a\ndescription: first line\n  second line\n---\n');
+    assert.equal(data.description, 'first line second line');
+    const next = parseFrontmatter('---\ndescription:\n  only line\n---\n');
+    assert.equal(next.description, 'only line');
+  });
+
+  test('accepts a closing line "---" with a trailing space', () => {
+    assert.deepEqual(parseFrontmatter('---\nname: a\n--- \n'), { name: 'a' });
+  });
+
   test('returns null without frontmatter', () => {
     assert.equal(parseFrontmatter('# Title\n'), null);
   });
@@ -60,6 +71,11 @@ describe('check 1: skills', () => {
   test('fails when the name is not the folder name', () => {
     skill('alpha', 'name: beta\ndescription: Does alpha.');
     assert.match(checkSkills(root).errors[0], /"name" is "beta", the folder is "alpha"/);
+  });
+
+  test('fails for a long description on continuation lines', () => {
+    skill('alpha', `name: alpha\ndescription: short\n  ${'x'.repeat(1025)}`);
+    assert.match(checkSkills(root).errors[0], /the limit is 1024/);
   });
 
   test('fails for a description longer than 1,024 characters', () => {
@@ -95,6 +111,13 @@ describe('findLinks', () => {
       { target: 'g.md', line: 5 },
       { target: 'h.md', line: 6 },
     ]);
+  });
+});
+
+describe('findLinks fences', () => {
+  test('a longer fence closes only on a fence of the same length or longer', () => {
+    const text = ['````md', '```', '[inner](inner.md)', '```', '````', '[out](out.md)'].join('\n');
+    assert.deepEqual(findLinks(text), [{ target: 'out.md', line: 6 }]);
   });
 });
 
