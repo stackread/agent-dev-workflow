@@ -10,11 +10,8 @@ the commit author, in [`.claude/workflow/config.md`](../../workflow/config.md).
 Reply to the developer in the language of the developer's message, in the style of ASD-STE100
 (Simplified Technical English). The rules are in
 [`write-docs/developer-text.md`](../write-docs/developer-text.md): short sentences, one idea in
-each sentence, active voice, one word for one thing, exact names and numbers. A language standard
-of the config replaces them. For a language other than English, carry the rules over to that
-language.
-
-Write issues, PRs and commits in English, with the same rules.
+each sentence, active voice, one word for one thing, exact names and numbers. The file also says
+when a language standard replaces them and how they apply to issues, PRs and commits.
 
 ## Branch names
 

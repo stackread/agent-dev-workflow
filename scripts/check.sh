@@ -13,8 +13,8 @@
 #               "<!-- end of core") has at most 20,000 characters (5,000 tokens) and holds the
 #               steps 1 to 14 and F1 to F4, each with "**Gate:**". Only develop/recipes.md has
 #               "gh api" commands. No Markdown file of the skills names `VERSION` or
-#               `CHANGELOG.md` as a path, or points to AGENTS.md for the replies, the branch
-#               names or the commit rules. .claude/workflow/config.md has its sections and the
+#               `CHANGELOG.md` as a path. No Markdown file of the skills points to AGENTS.md
+#               for the replies, the branch names or the commit rules. .claude/workflow/config.md has its sections and the
 #               lines "Owner/repo", "Package repository" and "Check command". The templates
 #               have "Findings", "Touches" and "Workflow version". develop/rules.md has the
 #               replies, the branch finding/<n>-<slug> and the commit author. AGENTS.md names

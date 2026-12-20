@@ -12,7 +12,7 @@ phase, PATCH needs no action.
   merges, commits, issues and PRs, findings). Each skill points there, not to `AGENTS.md`. The
   check `workflow` fails when a skill points to `AGENTS.md` for the replies, the branch names or
   the commit rules. Migration: remove these rules from the `AGENTS.md` of the repository, or keep
-  them identical. (#34, #33)
+  them identical. See [`develop/rules.md`](.claude/skills/develop/rules.md). (#34, #33)
 - `scripts/update.sh` copies `.github/workflows/release.yml` of the tag when the repository has
   no file at that path. It never overwrites the file and does not list it in the checksums.
   Adapt the copy to the repository (release body, changelog). (#34, #32)

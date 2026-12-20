@@ -276,7 +276,9 @@ export function stepsWithoutGate(core, steps = CORE_STEPS) {
 
 // Check 5: the rules of the workflow that a check can test. The core part of develop/SKILL.md
 // holds all steps with their gates in 5,000 tokens. Only recipes.md has "gh api" commands. The
-// config and the templates have their sections. AGENTS.md names the finding branch and the config.
+// Markdown files of the skills name no path of PACKAGE_ONLY_PATHS and match no AGENTS_RULE_POINTER.
+// The config and the templates have their sections. develop/rules.md has the replies, the finding
+// branch and the commit author. AGENTS.md names the config and develop/rules.md.
 export function checkWorkflow(root) {
   const errors = [];
   const skillFile = join(root, '.claude', 'skills', 'develop', 'SKILL.md');

@@ -85,7 +85,7 @@ export function parseSpec(body) {
   };
 }
 
-// A slug from a title: lower case, at most 5 words, hyphens, never the word "claude" (AGENTS.md).
+// A slug from a title: lower case, at most 5 words, hyphens, never the word "claude" (.claude/skills/develop/rules.md).
 export function slugOf(title) {
   return String(title)
     .toLowerCase()
