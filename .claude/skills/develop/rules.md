@@ -7,11 +7,8 @@ the commit author, in [`.claude/workflow/config.md`](../../workflow/config.md).
 
 ## Replies to the developer
 
-Reply to the developer in the language of the developer's message, in the style of ASD-STE100
-(Simplified Technical English). The rules are in
-[`write-docs/developer-text.md`](../write-docs/developer-text.md): short sentences, one idea in
-each sentence, active voice, one word for one thing, exact names and numbers. The file also says
-when a language standard replaces them and how they apply to issues, PRs and commits.
+Reply in the language of the developer's message, with the ASD-STE100 rules of
+[`write-docs/developer-text.md`](../write-docs/developer-text.md).
 
 ## Branch names
 

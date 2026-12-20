@@ -14,11 +14,9 @@ to each agent that works in this repository. The package builds itself with its 
 ## Rules of the workflow
 
 Read `.claude/skills/develop/rules.md` before the first reply, before each branch, commit, issue or
-PR, and on each finding. It holds the replies to the developer (ASD-STE100), the branch names, the
-merges, the commits, the issues and PRs, and the findings. The package ships the file to each
-repository that uses it.
+PR, and on each finding. The package ships the file to each repository that uses it.
 
-Write all files of this repository in English, with the style of the replies.
+Write all files with the [developer text rules](.claude/skills/write-docs/developer-text.md).
 
 ## Shell commands
 
