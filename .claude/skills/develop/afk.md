@@ -25,14 +25,15 @@ If the session runs in a local worktree, not in a cloud container, read
    comment on the ticket which blocker is open and end the session.
 4. Always work on the ticket branch `ticket/<n>-<ticket-slug>` that the start prompt names. The
    name in the start prompt is the permission of the developer to use it instead of the branch of
-   the harness. Branch names never contain "claude" (`AGENTS.md`).
+   the harness. Branch names never contain "claude" ([`rules.md`](rules.md#branch-names)).
    1. Run `git fetch origin <spec branch> ticket/<n>-<ticket-slug>`. If the ticket branch is not
       on GitHub, run `git fetch origin <spec branch>` only.
    2. If `git log origin/<spec branch>..origin/ticket/<n>-<ticket-slug>` shows commits, continue
       on them: `git checkout -B ticket/<n>-<ticket-slug> origin/ticket/<n>-<ticket-slug>`.
    3. Otherwise start the branch from the spec branch:
       `git checkout -B ticket/<n>-<ticket-slug> origin/<spec branch>`.
-5. Load the standards of the config and the modules that the ticket names. Read `AGENTS.md`.
+5. Load the standards of the config and the modules that the ticket names. Read
+   [`rules.md`](rules.md) and the `AGENTS.md` of the repository.
 
 ## Work-in-progress pushes
 
@@ -72,8 +73,8 @@ You cannot ask. When the ticket, the spec and the repository do not answer a que
 
 Stop only in these three cases:
 
-- The only solution breaks a "must" or "do not" rule of the standards of the config or of
-  `AGENTS.md`.
+- The only solution breaks a "must" or "do not" rule of the standards of the config, of
+  [`rules.md`](rules.md) or of the `AGENTS.md` of the repository.
 - The change needs real user data, or it can change or delete data of a user without a preview
   and a confirmation.
 - A security question is open: credentials, network access, code from an unknown source.

@@ -47,9 +47,29 @@ export const REQUIRED_TEXT = [
   ['.claude/skills/develop/templates/spec.md', '## Touches'],
   ['.claude/skills/develop/templates/spec.md', 'Workflow version:'],
   ['.claude/skills/develop/templates/finding.md', '## Proposed fix'],
-  ['AGENTS.md', '`finding/<n>-<slug>`'],
+  ['.claude/skills/develop/rules.md', '`finding/<n>-<slug>`'],
+  ['.claude/skills/develop/rules.md', 'ASD-STE100'],
+  ['.claude/skills/develop/rules.md', '"Commit author"'],
   ['AGENTS.md', '.claude/workflow/config.md'],
+  ['AGENTS.md', '.claude/skills/develop/rules.md'],
 ];
+// Paths of the package repository that a repository that uses the package does not have at the
+// same place. A skill names the config key instead (ticket #34).
+export const PACKAGE_ONLY_PATHS = [
+  ['`VERSION`', 'the config key "Workflow version"'],
+  ['`CHANGELOG.md`', 'the config key "Changelog" or "Package repository"'],
+];
+// A skill takes these rules from develop/rules.md, not from AGENTS.md (finding #33). A line of a
+// skill that names AGENTS.md and matches this pattern points to AGENTS.md for one of them.
+const RULE_WORDS = '(branch names|branches, commits|commit rules|reply style|ASD-STE100)';
+export const AGENTS_RULE_POINTER = new RegExp(
+  [
+    '\\b(rules|style|replies) (of|in) (the )?`?AGENTS\\.md',
+    `\\b${RULE_WORDS}[^.]*\`?AGENTS\\.md`,
+    `AGENTS\\.md\`?[^.]*\\b${RULE_WORDS}`,
+  ].join('|'),
+  'i',
+);
 
 const SKIP_DIRS = new Set(['.git', 'node_modules']);
 
@@ -256,7 +276,9 @@ export function stepsWithoutGate(core, steps = CORE_STEPS) {
 
 // Check 5: the rules of the workflow that a check can test. The core part of develop/SKILL.md
 // holds all steps with their gates in 5,000 tokens. Only recipes.md has "gh api" commands. The
-// config and the templates have their sections. AGENTS.md names the finding branch and the config.
+// Markdown files of the skills name no path of PACKAGE_ONLY_PATHS and match no AGENTS_RULE_POINTER.
+// The config and the templates have their sections. develop/rules.md has the replies, the finding
+// branch and the commit author. AGENTS.md names the config and develop/rules.md.
 export function checkWorkflow(root) {
   const errors = [];
   const skillFile = join(root, '.claude', 'skills', 'develop', 'SKILL.md');
@@ -285,9 +307,23 @@ export function checkWorkflow(root) {
       if (name === RECIPES_FILE) continue;
       readFileSync(file, 'utf8')
         .split('\n')
-        .forEach((line, index) => {
+        .forEach((line, index, lines) => {
           if (/\bgh api\b/.test(line)) {
             errors.push(`${name}:${index + 1}: "gh api" outside ${RECIPES_FILE}`);
+          }
+          if (!name.endsWith('.md')) return;
+          for (const [path, instead] of PACKAGE_ONLY_PATHS) {
+            if (line.includes(path)) {
+              errors.push(`${name}:${index + 1}: names ${path} as a path. Name ${instead} instead.`);
+            }
+          }
+          // A pointer can wrap to the next line. Report it on its first line only.
+          const next = lines[index + 1] ?? '';
+          const wrapped = AGENTS_RULE_POINTER.test(`${line} ${next}`) && !AGENTS_RULE_POINTER.test(next);
+          if (AGENTS_RULE_POINTER.test(line) || wrapped) {
+            errors.push(
+              `${name}:${index + 1}: points to AGENTS.md for a rule of .claude/skills/develop/rules.md`,
+            );
           }
         });
     }

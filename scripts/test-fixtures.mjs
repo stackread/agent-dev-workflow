@@ -91,6 +91,7 @@ export function packageRepo(dir, env) {
     '.claude/skills/demo/old.md': 'Old file.\n',
     '.claude/workflow/config.md': '# Workflow config of the package\n',
     'scripts/check.sh': '#!/usr/bin/env bash\necho package check\n',
+    '.github/workflows/release.yml': 'name: Release 1.0.0\n',
     VERSION: '1.0.0\n',
     'CHANGELOG.md': '# Changelog\n\n## Unreleased\n\n## 1.0.0 - 2026-12-01\n\n- First version.\n',
   });
@@ -108,6 +109,7 @@ export function packageRepo(dir, env) {
   });
   writeFiles(dir, {
     '.claude/skills/demo/new.md': 'New file.\n',
+    '.github/workflows/release.yml': 'name: Release 1.1.0\n',
     VERSION: '1.1.0\n',
     'CHANGELOG.md':
       '# Changelog\n\n## Unreleased\n\n## 1.1.0 - 2026-12-10\n\n- Second version.\n\n## 1.0.0 - 2026-12-01\n\n- First version.\n',

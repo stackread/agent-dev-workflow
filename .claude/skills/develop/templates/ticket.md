@@ -20,7 +20,7 @@ ticket. Name the layers that it goes through.>
 
 ## Rules
 
-- Load: <standards of the config and their modules | `AGENTS.md`>.
+- Load: <standards of the config and their modules | `AGENTS.md` | `.claude/skills/develop/rules.md`>.
 - Rules that apply: <rule identifiers from plan.md, or "none">.
 
 ## Docs
@@ -40,9 +40,9 @@ ticket. Name the layers that it goes through.>
 ## Start prompt
 
 The author of the ticket fills in `<owner/repo>` from the config, the spec branch and
-`<ticket-slug>` (rule for branch names in `AGENTS.md`). The coordinator fills in `<n>` and
-`<session-id>` when it starts the session (`coordinate.md`). A fast-lane ticket has no start
-prompt.
+`<ticket-slug>` (rule for branch names in `.claude/skills/develop/rules.md`). The coordinator
+fills in `<n>` and `<session-id>` when it starts the session (`coordinate.md`). A fast-lane ticket
+has no start prompt.
 
 ```
 Setze Ticket #<n> von <owner/repo> mit dem Skill develop um, Phase B (afk.md).

@@ -208,7 +208,11 @@ function validWorkflow() {
   write('.claude/skills/develop/templates/spec-pr.md', '## Findings\n');
   write('.claude/skills/develop/templates/spec.md', 'Workflow version: x\n\n## Touches\n');
   write('.claude/skills/develop/templates/finding.md', '## Proposed fix\n');
-  write('AGENTS.md', 'Branch `finding/<n>-<slug>`. Facts: `.claude/workflow/config.md`.\n');
+  write(
+    '.claude/skills/develop/rules.md',
+    'Replies: ASD-STE100. Branch `finding/<n>-<slug>`. Author: config key "Commit author".\n',
+  );
+  write('AGENTS.md', 'Facts: `.claude/workflow/config.md`. Rules: `.claude/skills/develop/rules.md`.\n');
 }
 
 describe('check 5: workflow', () => {
@@ -284,6 +288,73 @@ describe('check 5: workflow', () => {
     validWorkflow();
     rmSync(join(root, CONFIG_FILE));
     assert.deepEqual(checkWorkflow(root).errors, [`${CONFIG_FILE}: missing`]);
+  });
+
+  test('fails for a skill that names `VERSION` or `CHANGELOG.md` as a path', () => {
+    validWorkflow();
+    write(
+      '.claude/skills/develop/spec.md',
+      '# Spec\n\nWrite the content of `VERSION` into the spec.\nRead `CHANGELOG.md`.\n',
+    );
+    assert.deepEqual(checkWorkflow(root).errors, [
+      '.claude/skills/develop/spec.md:3: names `VERSION` as a path. Name the config key "Workflow version" instead.',
+      '.claude/skills/develop/spec.md:4: names `CHANGELOG.md` as a path. Name the config key "Changelog" or "Package repository" instead.',
+    ]);
+  });
+
+  test('passes for `.claude/workflow/VERSION` and the config key', () => {
+    validWorkflow();
+    write(
+      '.claude/skills/develop/spec.md',
+      'The copy has `.claude/workflow/VERSION`. Read the config key "Workflow version".\n',
+    );
+    assert.deepEqual(checkWorkflow(root).errors, []);
+  });
+
+  test('fails for a skill that points to AGENTS.md for the replies, branch names or commits', () => {
+    validWorkflow();
+    write(
+      '.claude/skills/grilling/SKILL.md',
+      [
+        '# Grilling',
+        'Reply with the rules of `AGENTS.md`.',
+        'Write the round in the style of `AGENTS.md`.',
+        'Branch names never contain "claude" (`AGENTS.md`).',
+        'Commit with the commit rules of `AGENTS.md`.',
+        '- `AGENTS.md`, with the rules for branches, commits, issues and PRs;',
+        '',
+      ].join('\n'),
+    );
+    assert.deepEqual(
+      checkWorkflow(root).errors.map((error) => error.split(':').slice(0, 2).join(':')),
+      [2, 3, 4, 5, 6].map((line) => `.claude/skills/grilling/SKILL.md:${line}`),
+    );
+  });
+
+  test('fails for a pointer to AGENTS.md that wraps to the next line', () => {
+    validWorkflow();
+    write(
+      '.claude/skills/sweep/SKILL.md',
+      '# Sweep\nReply to the developer in the language of the message, with the rules of\n`AGENTS.md`.\n',
+    );
+    assert.deepEqual(checkWorkflow(root).errors, [
+      '.claude/skills/sweep/SKILL.md:2: points to AGENTS.md for a rule of .claude/skills/develop/rules.md',
+    ]);
+  });
+
+  test('passes for a skill that names AGENTS.md for the rules of the repository', () => {
+    validWorkflow();
+    write(
+      '.claude/skills/develop/afk.md',
+      'Read `rules.md` and the `AGENTS.md` of the repository.\nThe review reads `AGENTS.md`: the rules of the repository itself.\n',
+    );
+    assert.deepEqual(checkWorkflow(root).errors, []);
+  });
+
+  test('fails without develop/rules.md', () => {
+    validWorkflow();
+    rmSync(join(root, '.claude/skills/develop/rules.md'));
+    assert.ok(checkWorkflow(root).errors.includes('.claude/skills/develop/rules.md: missing'));
   });
 });
 

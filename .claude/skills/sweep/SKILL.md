@@ -13,7 +13,7 @@ reads only. You act only after a yes of the developer for each section. Spec #1 
 Read the facts of this repository in [`.claude/workflow/config.md`](../../workflow/config.md):
 owner/repo, default branch, labels. Each command is in
 [`recipes.md`](../develop/recipes.md#sweep). Reply to the developer in the language of the
-developer's message, with the rules of `AGENTS.md`.
+developer's message, with the rules of [`develop/rules.md`](../develop/rules.md).
 
 There are two forms:
 

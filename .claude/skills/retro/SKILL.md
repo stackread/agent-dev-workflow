@@ -11,7 +11,8 @@ spec #1). A repository changes only `.claude/workflow/config.md`. A gap of the w
 the package through this skill. Do not repair it in the copy.
 
 Only the developer starts this skill. Reply to the developer in the language of the developer's
-message, with the rules of `AGENTS.md`. Write each issue in English.
+message, with the rules of [`develop/rules.md`](../develop/rules.md). Write each issue in
+English.
 
 Read these facts in [`.claude/workflow/config.md`](../../workflow/config.md):
 

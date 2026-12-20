@@ -1,6 +1,6 @@
 ---
 name: review
-description: Automated review of a change by sub-agents with a fresh context. Mode "diff" - one sub-agent checks the spec (each acceptance criterion and decision is built, nothing out of scope is built). A second sub-agent checks the standards (the standards of the config, AGENTS.md, the developer text rules, the docs review list). Mode "lost changes" - one sub-agent compares a merge commit with both parents and lists each change that the merge dropped. Output - a list of findings with axis, file:line, rule and "must" or "should". Use it in these cases. Step 9 of the skill develop - review the diff of a ticket, fast-lane or finding branch, also for a repair at step 13. Step 14 of develop - the guard reviews the merge of origin/main into the spec branch. A request - "review this diff", "prüfe den Diff", "review the merge commit", "find lost changes".
+description: Automated review of a change by sub-agents with a fresh context. Mode "diff" - one sub-agent checks the spec (each acceptance criterion and decision is built, nothing out of scope is built). A second sub-agent checks the standards (the standards of the config, develop/rules.md, AGENTS.md, the developer text rules, the docs review list). Mode "lost changes" - one sub-agent compares a merge commit with both parents and lists each change that the merge dropped. Output - a list of findings with axis, file:line, rule and "must" or "should". Use it in these cases. Step 9 of the skill develop - review the diff of a ticket, fast-lane or finding branch, also for a repair at step 13. Step 14 of develop - the guard reviews the merge of origin/main into the spec branch. A request - "review this diff", "prüfe den Diff", "review the merge commit", "find lost changes".
 ---
 
 # Review
@@ -36,7 +36,8 @@ mode "diff" in the same turn, so that they run in parallel. Wait for both result
    - the ticket and the spec, with number and text. A finding fix has the `finding` issue as its
      ticket. A repair of the spec PR has the spec and all its tickets;
    - the standards of the config (section "Standards"), the modules that the ticket names,
-     `AGENTS.md`, and [`.claude/skills/write-docs/review.md`](../write-docs/review.md).
+     [`develop/rules.md`](../develop/rules.md), `AGENTS.md`, and
+     [`.claude/skills/write-docs/review.md`](../write-docs/review.md).
 2. Fill in [`templates/spec-agent.md`](templates/spec-agent.md) and
    [`templates/standards-agent.md`](templates/standards-agent.md). Replace each slot that the
    template lists. Skip a standard that the config gives as "none".
@@ -71,8 +72,8 @@ Each sub-agent gives one line for each finding, in this format:
 
 - **Axis:** `spec`, `standards` or `lost-change`.
 - **Rule:** the acceptance criterion, the decision of the spec (for example `Q4`), "out of
-  scope", the rule identifier of a standard, the section of `AGENTS.md`, or the item number of
-  `write-docs/review.md`. Write `-` when no rule has an identifier.
+  scope", the rule identifier of a standard, the section of `develop/rules.md` or of `AGENTS.md`,
+  or the item number of `write-docs/review.md`. Write `-` when no rule has an identifier.
 - **Must:** one of these conditions is true:
   - the diff misses an acceptance criterion or a decision of the spec;
   - the diff builds something that "Out of scope" excludes;
