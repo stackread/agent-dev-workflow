@@ -18,6 +18,11 @@ The skills are in [`.claude/skills/`](.claude/skills). The model starts a skill 
 description matches the request. The developer starts the skills `release`, `sweep` and `retro`
 with a command: they have `disable-model-invocation: true`.
 
+The rules that the skills need in each repository are in
+[`develop/rules.md`](.claude/skills/develop/rules.md): the replies to the developer, the branch
+names, the merges, the commits, the issues and PRs, and the findings. The `AGENTS.md` of a
+repository adds only its own rules.
+
 | Skill | Use | Who starts it |
 | --- | --- | --- |
 | [`develop`](.claude/skills/develop/SKILL.md) | The workflow for each change: spec and tickets, one session for each ticket, review of the spec PR, merge. It also holds the fast lane, the finding fix, the coordinator and the resume. | The model, on each request for a change. |
@@ -91,6 +96,11 @@ The script writes these files:
 | `.claude/workflow/VERSION` | The version of the package, `X.Y.Z`. |
 | `.claude/workflow/checksums` | The SHA-256 checksum of each copied file. |
 | `.claude/settings.json` | The `SessionStart` hook, if it is missing. The other settings stay. |
+| `.github/workflows/release.yml` | The tag workflow of the skill `release`, only if the repository has no file at this path. |
+
+The repository adapts its copy of `.github/workflows/release.yml`, for example the release body
+and the path of the changelog. The script never overwrites this file and does not list it in
+`.claude/workflow/checksums`. It prints one line: copied, or present and kept.
 
 The script never writes `.claude/workflow/config.md`. It removes a file of the old copy that the
 new version does not have, unless the repository changed the file. It names each copied file

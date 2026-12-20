@@ -55,7 +55,7 @@ Use [`templates/spec.md`](templates/spec.md). Title: `Spec: <result for the end 
 - Leave the line "Workflow version" open. Step 5 fills it in.
 - "Out of scope" is mandatory. An AFK agent that sees a gap builds it, if nothing says no.
 - Name the spec branch in the section "Tickets": `spec/<spec-n>-<slug>`. The slug is made from
-  the title. It follows the rule for branch names in `AGENTS.md`.
+  the title. It follows the [rule for branch names](rules.md#branch-names).
 
 Create the issue with the label `spec` (recipe "Create an issue"). A spec with one ticket is a
 normal spec. Use the fast lane only when its conditions are true ([`SKILL.md`](SKILL.md#lanes)).
@@ -125,8 +125,8 @@ describe an old `main`. So check each ticket at each release.
    - move it to a new spec: create the new spec. Move the ticket there (recipe "Move a ticket to a
      different spec"). Remove the ticket from the section "Tickets" of this spec.
 5. Add the label `ready-for-agent` to each released ticket (recipe "Add a label"). Write the
-   content of `VERSION` of `origin/main` into the line "Workflow version" of the spec (recipe
-   "Change the body").
+   content of the file of the config key "Workflow version" on `origin/main` into the line
+   "Workflow version" of the spec (recipe "Change the body").
 6. Create the spec branch from `origin/main` and push it (recipe "Create a branch from `main`").
 7. Tell the developer which tickets wait for a blocker. The coordinator starts their sessions
    after the merge of the blocker (step 11).

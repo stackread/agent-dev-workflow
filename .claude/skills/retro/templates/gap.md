@@ -3,7 +3,8 @@ Labels: `finding`. Found by the skill `retro` in `<source owner/repo>`, after a 
 ## Where seen
 
 <The part of the package: skill, file and section, step and gate, template, recipe, check or
-script. Give the version of the package from `VERSION` of the source repository.>
+script. Give the version of the package from the file of the config key "Workflow version" of
+the source repository.>
 
 ## What
 

@@ -6,6 +6,28 @@ phase, PATCH needs no action.
 
 ## Unreleased
 
+### Added
+
+- `develop/rules.md`: the rules that the skills need in each repository (replies, branch names,
+  merges, commits, issues and PRs, findings). Each skill points there, not to `AGENTS.md`. The
+  check `workflow` fails when a skill points to `AGENTS.md` for the replies, the branch names or
+  the commit rules. Migration: remove these rules from the `AGENTS.md` of the repository, or keep
+  them identical. (#TICKET, #33)
+- `scripts/update.sh` copies `.github/workflows/release.yml` of the tag when the repository has
+  no file at that path. It never overwrites the file and does not list it in the checksums.
+  Adapt the copy to the repository (release body, changelog). (#TICKET, #32)
+
+### Changed
+
+- `develop`: `SKILL.md` and `coordinate.md` name `scripts/frontier.mjs` (package) and
+  `.claude/workflow/scripts/frontier.mjs` (repository that uses the package) without a relative
+  link. The link broke the link check of a repository that uses the package. (#TICKET)
+- The skills name the file of the config key "Workflow version" instead of `VERSION`, and the
+  changelog of the package repository instead of `CHANGELOG.md`. The check `workflow` fails
+  when a skill names one of them again. (#TICKET)
+- The package moved to `stackread/agent-dev-workflow`. The config and the default of `--from` of
+  `scripts/update.sh` name the new owner. (#TICKET)
+
 ## 1.0.0 - 2026-12-19
 
 ### Added

@@ -14,7 +14,8 @@ Read the facts of this repository in [`.claude/workflow/config.md`](../../workfl
 owner/repo, default branch, check command, section "Release" (release command, tag workflow),
 generated files, changelog, workflow version. Each command of the GitHub REST API is in
 [`recipes.md`](../develop/recipes.md). Reply to the developer in the language of the developer's
-message, with the rules of `AGENTS.md`. Write the PR and the commit in English.
+message, with the rules of [`develop/rules.md`](../develop/rules.md). Write the PR and the commit
+in English.
 
 A cloud session cannot create a tag or a GitHub release (HTTP 403, `b0r1sp/beancount-plugin#380`).
 The tag workflow of the config creates both after the merge. The agent does not create them.
@@ -64,8 +65,8 @@ Each spec has the line "Release impact": none, patch, minor or major.
    only when the repair is part of the release (version, changelog, generated files). Otherwise
    stop and tell the developer.
 5. Run `git status --short --ignored`. Each generated file of the config must be in the commit.
-6. Commit all changes with the message "Release <version>", with the commit rules of `AGENTS.md`.
-   Push the branch: `git push -u origin release/<version>`.
+6. Commit all changes with the message "Release <version>", with the commit rules of
+   `develop/rules.md`. Push the branch: `git push -u origin release/<version>`.
 
 **Gate:** the check command passes on `release/<version>`, and the branch is pushed with the
 release command's changes and the generated files.

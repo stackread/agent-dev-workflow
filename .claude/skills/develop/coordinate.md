@@ -10,9 +10,10 @@ The coordinator never builds a ticket. There is no exception. If ways 1 and 2 of
 
 `OWNER/REPO` is the value "Owner/repo" of [`.claude/workflow/config.md`](../../workflow/config.md).
 `<spec branch>` is `spec/<spec-n>-<slug>`. Each command of the REST API is in
-[`recipes.md`](recipes.md). At step 11, [`scripts/frontier.mjs`](../../../scripts/frontier.mjs)
-decides the next actions, and the coordinator executes them. The header of the script describes
-its input and its output.
+[`recipes.md`](recipes.md). At step 11, the script `scripts/frontier.mjs` (package) or
+`.claude/workflow/scripts/frontier.mjs` (repository that uses the package) decides the next
+actions, and the coordinator executes them. The header of the script describes its input and its
+output.
 
 ## Tools
 
@@ -59,8 +60,8 @@ Run these items in the turn of the release. After a handoff, the fresh coordinat
 
 Take the start prompt of the ticket. Fill in the ticket number `<n>` and the ID of the
 coordinator. The author of the ticket wrote the spec branch and `<ticket-slug>`. If the start
-prompt has no line `Ticket-Branch`, add it with a slug from the title of the ticket (rule for
-branch names in `AGENTS.md`). Then use the first way that works.
+prompt has no line `Ticket-Branch`, add it with a slug from the title of the ticket
+([rule for branch names](rules.md#branch-names)). Then use the first way that works.
 
 **Way 1: cloud session.**
 
@@ -179,15 +180,15 @@ the next turn:
 ## Version of the workflow
 
 The spec records the workflow version at the release of its tickets (line "Workflow version",
-step 5). When `VERSION`
-on `main` differs from it, compare the two versions with semver:
+step 5). When the file of the config key "Workflow version" on `main` differs from it, compare
+the two versions with semver:
 
 - **PATCH** (only the third number changed): no action.
 - **MINOR** (the second number changed): the new rules apply from the next phase of the spec. A
   running phase finishes on the old rules.
 - **MAJOR** (the first number changed): merge `origin/main` into the spec branch, start the skill
-  `develop` again, and tell the developer the version and the migration steps of
-  `CHANGELOG.md`.
+  `develop` again, and tell the developer the version and the migration steps of the changelog of
+  the package repository (config key "Package repository").
 
 Ticket sessions finish on their start version in each case.
 

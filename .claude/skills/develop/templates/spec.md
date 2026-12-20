@@ -2,7 +2,8 @@
 
 Labels: `spec`. Language: English. No personal data, no real user data.
 
-Workflow version: <content of `VERSION`, filled in at the release of the tickets (step 5)>
+Workflow version: <content of the file of the config key "Workflow version", filled in at the
+release of the tickets (step 5)>
 
 ## Goal
 

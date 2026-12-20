@@ -15,7 +15,8 @@ Grilling is the most important input of the developer before the AFK run. Each d
 open after the grilling becomes an assumption of an agent that works alone.
 
 Read the facts of the repository in [`.claude/workflow/config.md`](../../workflow/config.md). Reply
-to the developer in the language of the developer's message, with the rules of `AGENTS.md`.
+to the developer in the language of the developer's message, with the rules of
+[`develop/rules.md`](../develop/rules.md).
 
 ## Select the roots
 
@@ -93,8 +94,8 @@ the questions that you can ask now without a guess about an answer that you did 
 the whole frontier in one round. Give each question a number and your recommended answer. Then
 wait for the answers of the developer before the next round.
 
-Write the round in the language of the developer's message, in the style of `AGENTS.md`, in this
-format:
+Write the round in the language of the developer's message, in the style of `develop/rules.md`,
+in this format:
 
 ```
 ❓ **Q1** – **<title of the question>**: <question, maybe several paragraphs with options>

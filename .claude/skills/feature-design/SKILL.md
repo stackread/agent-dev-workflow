@@ -24,8 +24,8 @@ met. Write the artifacts of a run into `<run folder>/<YYYY-MM-DD>-<slug>/`, with
 config. If it is "none", use `design-runs/` on the prototype branch.
 
 Reply to the developer in the language of the developer's message, in the style of the replies in
-`AGENTS.md`. Write the artifacts in English. Write the UI text in the language that the language
-standard names, or in English without a language standard.
+[`develop/rules.md`](../develop/rules.md). Write the artifacts in English. Write the UI text in
+the language that the language standard names, or in English without a language standard.
 
 ## Terms
 

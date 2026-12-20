@@ -15,7 +15,9 @@ Inputs:
 
 - The diff: run `git diff origin/<base>...HEAD`. Changed files: `git diff --stat origin/<base>...HEAD`.
 - The rules:
-  - `AGENTS.md`, with the rules for branches, commits, issues and PRs;
+  - `.claude/skills/develop/rules.md`: the rules of the workflow for the replies, branches,
+    merges, commits, issues, PRs and findings;
+  - `AGENTS.md`: the rules of the repository itself;
   - `.claude/workflow/config.md`: the facts of the repository. A skill reads a fact there, not
     from a literal path;
   - `.claude/skills/write-docs/review.md`: the review list for documentation;

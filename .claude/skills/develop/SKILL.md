@@ -12,7 +12,8 @@ diff). Automatic checks and an automatic review replace the developer during the
 Read the facts of this repository in [`.claude/workflow/config.md`](../../workflow/config.md):
 owner/repo, check command, labels, standards, surfaces, generated files, docs. Each command of
 the GitHub REST API is in [`recipes.md`](recipes.md). Reply to the developer in the language of the
-developer's message, with the rules of `AGENTS.md`. Write issues, PRs and commits in English.
+developer's message, with the rules of [`rules.md`](rules.md). Write issues, PRs and commits in
+English.
 
 Branches: `spec/<spec-n>-<slug>`, `ticket/<n>-<slug>`, `finding/<n>-<slug>`, `proto/<date>-<slug>`.
 Branch names never contain "claude".
@@ -73,7 +74,8 @@ The details are in [`spec.md`](spec.md#release-step-5) and
 2. Compare "Touches" with each open spec. For each overlap, the developer decides: serialize,
    contract owner, or proceed.
 3. Ask for the release of all open tickets.
-4. Add `ready-for-agent`. Write the workflow version (from `VERSION`) into the spec.
+4. Add `ready-for-agent`. Write the workflow version (file of the config key "Workflow version")
+   into the spec.
 5. Create and push the spec branch.
 6. In the same turn, start one session for each ticket without an open blocker. This session is
    now the coordinator.
@@ -138,7 +140,8 @@ into the spec branch, the ticket is closed, the coordinator has the message. Or 
 Run step 11 on each message of a ticket session, session event, message of the developer and
 check-in ([`coordinate.md`](coordinate.md#coordinate-step-11)):
 
-1. Run `scripts/frontier.mjs` with the states of the sessions.
+1. Run `scripts/frontier.mjs` (package) or `.claude/workflow/scripts/frontier.mjs` (repository
+   that uses the package) with the states of the sessions.
 2. Execute its actions: start, archive, ask the developer, open the spec PR, or wait.
 3. Handle the stopped sessions and schedule the next check-in.
 
@@ -240,7 +243,7 @@ After the approval of the developer in the session, squash-merge the PR and clos
 | Coordinator | The session of phase A. In phase B it starts the ticket sessions, archives them and opens the spec PR. |
 | Approval | An explicit message of the developer in the session, for example "approved". |
 | Check command | The value in the config. The CI runs the same command. |
-| Workflow version | The version of the package in `VERSION` at the release of the tickets of a spec (step 5). |
+| Workflow version | The version of the package in the file of the config key "Workflow version" at the release of the tickets of a spec (step 5). |
 
 ## Findings
 

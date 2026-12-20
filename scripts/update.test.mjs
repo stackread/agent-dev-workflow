@@ -77,6 +77,11 @@ describe('update.sh', () => {
     assert.match(checksums, /^[0-9a-f]{64} {2}\.claude\/workflow\/VERSION$/m);
     assert.doesNotMatch(checksums, /config\.md/);
 
+    // The tag workflow: copied, because the target has none, and not in the checksums.
+    assert.equal(read('.github/workflows/release.yml'), 'name: Release 1.0.0\n');
+    assert.doesNotMatch(checksums, /release\.yml/);
+    assert.match(result.stdout, /^- \.github\/workflows\/release\.yml: copied\. Adapt it/m);
+
     const settings = JSON.parse(read('.claude/settings.json'));
     assert.deepEqual(settings.hooks.SessionStart, [
       {
@@ -121,7 +126,26 @@ describe('update.sh', () => {
     assert.equal(after.hooks.SessionStart.length, 1);
     assert.deepEqual(after.permissions, { allow: ['Bash(ls:*)'] });
     assert.match(result.stdout, /the SessionStart hook for session-facts\.sh is present/);
+
+    // The tag workflow of v1.1.0 differs, but the copy of v1.0.0 stays.
+    assert.equal(read('.github/workflows/release.yml'), 'name: Release 1.0.0\n');
+    assert.doesNotMatch(read('.claude/workflow/checksums'), /release\.yml/);
+    assert.match(result.stdout, /^- \.github\/workflows\/release\.yml: present and kept$/m);
     commitAll(target, box.env, 'Update 1.1.0');
+  });
+
+  test('keeps the own tag workflow of a target', () => {
+    const own = join(box.dir, 'own-workflow');
+    const ownWorkflow = 'name: Own release\n';
+    initRepo(own, box.env, { '.github/workflows/release.yml': ownWorkflow });
+    const result = run('bash', [SCRIPT, '--from', pkg, '--target', own, 'v1.1.0'], {
+      env: box.env,
+      check: false,
+    });
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(readFileSync(join(own, '.github/workflows/release.yml'), 'utf8'), ownWorkflow);
+    assert.doesNotMatch(readFileSync(join(own, '.claude/workflow/checksums'), 'utf8'), /release\.yml/);
+    assert.match(result.stdout, /^- \.github\/workflows\/release\.yml: present and kept$/m);
   });
 
   test('names a committed change of a copied file, and restores it', () => {

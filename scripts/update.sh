@@ -8,6 +8,9 @@
 #   .claude/workflow/VERSION            the version of the package (X.Y.Z)
 #   .claude/workflow/checksums          the SHA-256 checksum of each copied file, for check.mjs
 #   .claude/settings.json               the SessionStart hook for session-facts.sh, if missing
+#   .github/workflows/release.yml       the tag workflow of the skill release, if missing. The
+#                                       repository adapts it. It is not in checksums, and
+#                                       update.sh never overwrites it (finding #32).
 #
 # It never writes .claude/workflow/config.md. It removes a file of the old copy that the new
 # version does not have, unless the file was changed. It prints each copied file that was changed
@@ -17,7 +20,7 @@
 # tag, so that the rules of the new version apply.
 #
 # Usage: update.sh [--from <git URL or folder>] [--target <dir>] [--force] vX.Y.Z
-#   --from    the package repository. Default: https://github.com/b0r1sp/agent-dev-workflow.git
+#   --from    the package repository. Default: https://github.com/stackread/agent-dev-workflow.git
 #   --target  the repository that uses the package. Default: the git repository of the working
 #             directory.
 #   --force   copy also when .claude/skills or .claude/workflow has uncommitted changes.
@@ -28,7 +31,7 @@
 
 set -u
 
-DEFAULT_FROM=https://github.com/b0r1sp/agent-dev-workflow.git
+DEFAULT_FROM=https://github.com/stackread/agent-dev-workflow.git
 SCRIPTS="session-facts.sh update.sh check.mjs frontier.mjs"
 HOOK_COMMAND='bash "$CLAUDE_PROJECT_DIR"/.claude/workflow/scripts/session-facts.sh'
 
@@ -224,6 +227,18 @@ echo "$version" > "$workflow/VERSION"
 ) > "$tmp/checksums" || die "cannot compute the checksums"
 cp "$tmp/checksums" "$workflow/checksums" || die "cannot write .claude/workflow/checksums"
 
+# The tag workflow: copy it only when the repository has no file at that path.
+release_workflow=".github/workflows/release.yml"
+if [ -e "$target/$release_workflow" ]; then
+  release_result="present"
+elif [ -f "$pkg/$release_workflow" ]; then
+  mkdir -p "$(dirname "$target/$release_workflow")" || die "cannot create the folder of $release_workflow"
+  cp "$pkg/$release_workflow" "$target/$release_workflow" || die "cannot copy $release_workflow"
+  release_result="copied"
+else
+  release_result="missing"
+fi
+
 # The SessionStart hook in .claude/settings.json.
 hook_result="$(node -e '
 const fs = require("fs");
@@ -273,6 +288,11 @@ case "$hook_result" in
   added) echo "- .claude/settings.json: added the SessionStart hook for session-facts.sh" ;;
   present) echo "- .claude/settings.json: the SessionStart hook for session-facts.sh is present" ;;
   *) echo "- .claude/settings.json: not changed ($hook_result). Add the hook of README.md by hand." ;;
+esac
+case "$release_result" in
+  copied) echo "- $release_workflow: copied. Adapt it to this repository (release body, changelog)." ;;
+  present) echo "- $release_workflow: present and kept" ;;
+  *) echo "- $release_workflow: not in $tag, not copied" ;;
 esac
 if [ ! -f "$workflow/config.md" ]; then
   echo "- .claude/workflow/config.md is missing. Write it with the sections of the package config:"
