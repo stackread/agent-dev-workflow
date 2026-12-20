@@ -6,6 +6,8 @@ phase, PATCH needs no action.
 
 ## Unreleased
 
+## 1.1.0 - 2026-12-20
+
 ### Added
 
 - `develop/rules.md`: the rules that the skills need in each repository (replies, branch names,
