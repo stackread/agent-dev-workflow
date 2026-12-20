@@ -19,9 +19,9 @@ description matches the request. The developer starts the skills `release`, `swe
 with a command: they have `disable-model-invocation: true`.
 
 The rules that the skills need in each repository are in
-[`develop/rules.md`](.claude/skills/develop/rules.md): the replies to the developer, the branch
-names, the merges, the commits, the issues and PRs, and the findings. The `AGENTS.md` of a
-repository adds only its own rules.
+[`develop/rules.md`](.claude/skills/develop/rules.md). They cover the replies to the developer,
+the branch names, the merges, the commits, the issues and PRs, and the findings. The `AGENTS.md`
+of a repository adds only its own rules.
 
 | Skill | Use | Who starts it |
 | --- | --- | --- |

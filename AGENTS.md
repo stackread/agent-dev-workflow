@@ -13,9 +13,10 @@ to each agent that works in this repository. The package builds itself with its 
 
 ## Rules of the workflow
 
-Follow the rules in `.claude/skills/develop/rules.md`: the replies to the developer (ASD-STE100),
-the branch names, the merges, the commits, the issues and PRs, and the findings. The package
-ships the file to each repository that uses it.
+Read `.claude/skills/develop/rules.md` before the first reply, before each branch, commit, issue or
+PR, and on each finding. It holds the replies to the developer (ASD-STE100), the branch names, the
+merges, the commits, the issues and PRs, and the findings. The package ships the file to each
+repository that uses it.
 
 Write all files of this repository in English, with the style of the replies.
 
@@ -34,6 +35,3 @@ Each of these rules prevents a permission prompt for the developer.
 - For each change, start the skill `develop` (`.claude/skills/develop/SKILL.md`) before you write
   code. Build only released tickets (label `ready-for-agent`). In the fast lane and in a finding
   fix, build only the issue that the developer approved in the session.
-- The only direct push to `main` was the first commit of the package, with the permission of the
-  developer.
-- The rules for findings come from spec #378 of `b0r1sp/beancount-plugin`.

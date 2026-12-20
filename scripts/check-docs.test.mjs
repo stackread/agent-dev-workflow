@@ -331,6 +331,17 @@ describe('check 5: workflow', () => {
     );
   });
 
+  test('fails for a pointer to AGENTS.md that wraps to the next line', () => {
+    validWorkflow();
+    write(
+      '.claude/skills/sweep/SKILL.md',
+      '# Sweep\nReply to the developer in the language of the message, with the rules of\n`AGENTS.md`.\n',
+    );
+    assert.deepEqual(checkWorkflow(root).errors, [
+      '.claude/skills/sweep/SKILL.md:2: points to AGENTS.md for a rule of .claude/skills/develop/rules.md',
+    ]);
+  });
+
   test('passes for a skill that names AGENTS.md for the rules of the repository', () => {
     validWorkflow();
     write(

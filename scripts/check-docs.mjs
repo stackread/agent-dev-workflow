@@ -305,7 +305,7 @@ export function checkWorkflow(root) {
       if (name === RECIPES_FILE) continue;
       readFileSync(file, 'utf8')
         .split('\n')
-        .forEach((line, index) => {
+        .forEach((line, index, lines) => {
           if (/\bgh api\b/.test(line)) {
             errors.push(`${name}:${index + 1}: "gh api" outside ${RECIPES_FILE}`);
           }
@@ -315,7 +315,10 @@ export function checkWorkflow(root) {
               errors.push(`${name}:${index + 1}: names ${path} as a path. Name ${instead} instead.`);
             }
           }
-          if (AGENTS_RULE_POINTER.test(line)) {
+          // A pointer can wrap to the next line. Report it on its first line only.
+          const next = lines[index + 1] ?? '';
+          const wrapped = AGENTS_RULE_POINTER.test(`${line} ${next}`) && !AGENTS_RULE_POINTER.test(next);
+          if (AGENTS_RULE_POINTER.test(line) || wrapped) {
             errors.push(
               `${name}:${index + 1}: points to AGENTS.md for a rule of .claude/skills/develop/rules.md`,
             );
