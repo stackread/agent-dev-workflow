@@ -15,8 +15,7 @@ the GitHub REST API is in [`recipes.md`](recipes.md). Reply to the developer in 
 developer's message, with the rules of [`rules.md`](rules.md). Write issues, PRs and commits in
 English.
 
-Branches: `spec/<spec-n>-<slug>`, `ticket/<n>-<slug>`, `finding/<n>-<slug>`, `proto/<date>-<slug>`.
-Branch names never contain "claude".
+Name each branch with the [rule for branch names](rules.md#branch-names).
 
 ## Lanes
 
