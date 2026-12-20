@@ -54,7 +54,7 @@ export const REQUIRED_TEXT = [
   ['AGENTS.md', '.claude/skills/develop/rules.md'],
 ];
 // Paths of the package repository that a repository that uses the package does not have at the
-// same place. A skill names the config key instead (ticket #<n>).
+// same place. A skill names the config key instead (ticket #34).
 export const PACKAGE_ONLY_PATHS = [
   ['`VERSION`', 'the config key "Workflow version"'],
   ['`CHANGELOG.md`', 'the config key "Changelog" or "Package repository"'],
